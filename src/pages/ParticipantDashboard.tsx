@@ -5,17 +5,21 @@ import useAuth from "../hooks/useAuth.tsx"
 import "../App.css";
 import type {Wish} from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
-import { useLocation } from 'react-router';
+import { useParams } from "react-router";
+
+type Params = {
+  participantId?: string;
+}
 
 export default function ParticipantDashboard() {
     // used to store the current array of wishes
     const [wishes, setWishes] = useState<Wish[]>();
     // const [username, setUsername] = useState<string>();
     const [wishlistId, setWishlistId] = useState<string>();
-    const { state } = useLocation();
     const [editingWishIndex, setEditingWishIndex] = useState<number | null>(null);
+    const {participantId} = useParams<Params>()
     const {currentUser, userData} = useAuth();
-    const uid = state || userData?.uid;
+    const uid = participantId ?? userData?.uid;
     
 
     // used for popups

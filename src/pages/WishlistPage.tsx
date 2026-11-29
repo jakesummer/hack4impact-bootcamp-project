@@ -69,7 +69,7 @@ return (
           >
           {statusLabel}
         </p>
-        <button className="bg-cream-light px-5 py-2 rounded-xl text-black text-sm shadow-xl" onClick={() => navigate('/', { state: wishlist.participantId })}>View Wishlist</button>
+        <button className="bg-cream-light px-5 py-2 rounded-xl text-black text-sm shadow-xl" onClick={() => navigate(`/wishlist/participant/${wishlist.participantId}`)}>View Wishlist</button>
           </div>
         </div>
       );

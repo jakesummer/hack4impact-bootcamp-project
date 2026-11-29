@@ -14,6 +14,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
 function App() {
   const { currentUser, userData } = useAuth();
   const isParticipant = userData?.accountType === "participant";
+  console.log(userData?.accountType)
 
   return (
     <BrowserRouter>
@@ -57,6 +58,16 @@ function App() {
             />
           </Route>
           <Route path="/wishlist" element={<WishlistPage />} />
+          <Route
+            path="/wishlist/participant/:participantId"
+            element={
+              userData?.accountType === "volunteer" ? (
+                <ParticipantDashboard />
+              ) : (
+                <UnauthorizedPage />
+              )
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>
