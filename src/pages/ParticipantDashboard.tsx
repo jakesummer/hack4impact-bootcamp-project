@@ -1,5 +1,5 @@
 import {db} from "../firebase/firebase";
-import { doc, getDoc, getDocs, updateDoc, query, where, collection } from "firebase/firestore";
+import { doc, getDocs, updateDoc, query, where, collection } from "firebase/firestore";
 import { useState, useEffect, useRef } from "react";
 import useAuth from "../hooks/useAuth.tsx"
 import "../App.css";
@@ -10,11 +10,12 @@ import { useLocation } from 'react-router';
 export default function ParticipantDashboard() {
     // used to store the current array of wishes
     const [wishes, setWishes] = useState<Wish[]>();
-    const [username, setUsername] = useState<string>();
+    // const [username, setUsername] = useState<string>();
     const [wishlistId, setWishlistId] = useState<string>();
-    const {currentUser} = useAuth();
     const { state } = useLocation();
-    const uid = state || currentUser?.uid;
+    const [editingWishIndex, setEditingWishIndex] = useState<number | null>(null);
+    const {currentUser, userData} = useAuth();
+    const uid = state || userData?.uid;
     
 
     // used for popups
@@ -37,6 +38,7 @@ export default function ParticipantDashboard() {
     (like calling editWish instead of addWish) which requires another popup.
     */
     const openModal = () => {
+      setWishName("");
       dialogRef.current?.showModal();
     };
 
@@ -56,6 +58,8 @@ export default function ParticipantDashboard() {
 
     // updating wishes
     const addWish = async () => {
+      if (!wishlistId || !wishName.trim()) return;
+
       const user = doc(db, "wishlists", wishlistId);
       const newWish: Wish = {
         itemName: wishName,
@@ -68,14 +72,14 @@ export default function ParticipantDashboard() {
         participantId: uid
       });
       setFlip(!flip);
-      setWishName("");
+      closeModal();
     }
 
-    const deleteWish = async (name: string, matched: boolean, matchedDonationId: string) => {
-      if (!wishes) return;
+    const deleteWish = async (index: number) => {
+      if (!wishes || !wishlistId) return;
+
       const user = doc(db, "wishlists", wishlistId);
-      const updatedWishlist = wishes.filter((wish) => (wish.itemName !== name ||
-      wish.matched !== matched || wish.matchedDonationId !== matchedDonationId));
+      const updatedWishlist = wishes.filter((_, i) => (i !== index));
       await updateDoc(user, {
         items: updatedWishlist,
         participantId: uid
@@ -83,39 +87,31 @@ export default function ParticipantDashboard() {
       setFlip(!flip);
     }
 
-    const editWish = async (name: string, newName: string | undefined, matched: boolean | undefined,
-      matchedDonationId: string) => {
-      if (!wishes) return;
+    const editWish = async (index: number, newName: string) => {
+      if (!wishes || !wishlistId || !wishName.trim()) return;
+
       const user = doc(db, "wishlists", wishlistId);
-      const newWish: Wish = {
-        itemName: newName,
-        matched: matched,      // RIGHT NOW IF YOU EDIT A WISH, IT IS RESET BACK TO NOT MATCHED
-        matchedDonationId: matchedDonationId
-      };
-      const updatedWishlist = wishes.map((wish) => 
-        wish.itemName === name && wish.matched === matched && wish.matchedDonationId === matchedDonationId
-      ? newWish : wish);
+      const updatedWishlist: Wish[] = wishes.map((wish, i) => i === index ? {...wish, itemName: newName}: wish);
       await updateDoc(user, {
         items: updatedWishlist,
         participantId: uid
       });
       setFlip(!flip);
-      setWishName("");
+      closeModalEdit();
     }
 
     // renders the wishes
     useEffect(() => {
         async function getData() {
+            if (!uid) return;
+
             const q = query(collection(db, "wishlists"), 
             where("participantId", "==", uid));
             const querySnapshot = await getDocs(q);
             const wishlist = querySnapshot.docs[0];
+            if (!wishlist) return;
             const data = wishlist.data().items;
-            const wishes = doc(db, "users", uid);
-            const user = await getDoc(wishes);
-            const userData = user.data();
             setWishes(data);
-            setUsername(userData.name);
             setWishlistId(wishlist.id);
         }  
 
@@ -130,7 +126,7 @@ export default function ParticipantDashboard() {
         </div>
         <div className="bg-cream-light min-h-screen">
           <div className="px-20 py-5 flex flex-wrap justify-between">
-            <h1 className="participantTitle text-2xl text-green-medium">{username}'s Wishlist</h1>
+            <h1 className="participantTitle text-2xl text-green-medium">{userData?.name}'s Wishlist</h1>
             <button className="bg-green-light px-5 py-2.5 rounded-sm text-white text-sm" type="button" onClick={openModal}>+ Add to Wishlist</button>
           </div>
           <dialog ref={dialogRef} className="m-auto p-8 rounded-md bg-white shadow-xl">
@@ -153,9 +149,33 @@ export default function ParticipantDashboard() {
               <button 
               className="bg-green-medium px-5 py-2.5 rounded-sm text-white text-sm"
               type="button" onClick={() => {
-                closeModal();
                 addWish();
               }}>Add to Wishlist</button>
+            </div>
+          </dialog>
+          <dialog ref={dialogRefEdit} className="m-auto p-8 rounded-md bg-white shadow-xl">
+            <div className="flex flex-col gap-6">
+              <div>
+                <button className="flex w-full justify-end" type="button" onClick={closeModalEdit}>X</button>
+                <p className="text-center text-xl">Edit wish</p>
+              </div>
+              <div>
+                <LabeledInput 
+                labelText = "Item Name" 
+                inputName = "wishName"
+                required = {true}
+                value={wishName}
+                onChange={(e) => {
+                    setWishName(e.target.value);
+                  }}>
+                </LabeledInput>
+              </div>
+              <button 
+              className="bg-green-medium px-5 py-2.5 rounded-sm text-white text-sm"
+              type="button" onClick={() => {
+                if (editingWishIndex === null) return;
+                editWish(editingWishIndex, wishName);
+              }}>Edit Wish</button>
             </div>
           </dialog>
           <div className="flex flex-col gap-6 p-8">
@@ -166,36 +186,12 @@ export default function ParticipantDashboard() {
                   ${wish.matched ? "text-green-medium bg-green-verylight border-green-medium" : "text-red-medium bg-red-light border-red-medium"}`}>
                   {wish.matched ? "Matched" : "Unmatched"}</p>
                 <button className="flex justify-end px-4" type="button" onClick={() => {
-                  openModalEdit();
+                  setEditingWishIndex(index);
                   setWishName(wish.itemName ?? "");
+                  openModalEdit();
                 }}>Edit</button>
-                <dialog ref={dialogRefEdit} className="m-auto p-8 rounded-md bg-white shadow-xl">
-                  <div className="flex flex-col gap-6">
-                    <div>
-                      <button className="flex w-full justify-end" type="button" onClick={closeModalEdit}>X</button>
-                      <p className="text-center text-xl">Edit wish</p>
-                    </div>
-                    <div>
-                      <LabeledInput 
-                      labelText = "Item Name" 
-                      inputName = "wishName"
-                      required = {true}
-                      value={wishName}
-                      onChange={(e) => {
-                          setWishName(e.target.value);
-                        }}>
-                      </LabeledInput>
-                    </div>
-                    <button 
-                    className="bg-green-medium px-5 py-2.5 rounded-sm text-white text-sm"
-                    type="button" onClick={() => {
-                      closeModalEdit();
-                      editWish(wish.itemName ?? "", wishName, wish.matched ?? false, wish.matchedDonationId ?? "");
-                    }}>Edit Wish</button>
-                  </div>
-                </dialog>
                 <button className="flex justify-end" type="button" onClick={() => {
-                  deleteWish(wish.itemName ?? "", wish.matched ?? false, wish.matchedDonationId ?? "")
+                  deleteWish(index);
                 }}>X</button>
               </div>
             ))}
