@@ -1,9 +1,9 @@
 import {db} from "../firebase/firebase";
-import { doc, getDocs, updateDoc, query, where, collection } from "firebase/firestore";
+import { doc, getDocs, updateDoc, query, where, collection, getDoc } from "firebase/firestore";
 import { useState, useEffect, useRef } from "react";
 import useAuth from "../hooks/useAuth.tsx"
 import "../App.css";
-import type {Wish} from "../types.ts";
+import type {UserData, Wish} from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
 import { useParams } from "react-router";
 
@@ -17,9 +17,32 @@ export default function ParticipantDashboard() {
     // const [username, setUsername] = useState<string>();
     const [wishlistId, setWishlistId] = useState<string>();
     const [editingWishIndex, setEditingWishIndex] = useState<number | null>(null);
+    const [fetchedData, setFetchedData] = useState<UserData | null>(null);
     const {participantId} = useParams<Params>()
     const {currentUser, userData} = useAuth();
-    const uid = participantId ?? userData?.uid;
+
+    useEffect(() => {
+      if (!participantId) return;
+
+      let active = true;
+
+      const getData = async () => {
+        try {
+          const snapshot = await getDoc(doc(db, "users", participantId));
+          if (active) {
+            setFetchedData({...snapshot.data(), uid: participantId} as UserData)
+          }
+        } catch (e) {
+          if (active) console.error(e);
+        }
+      }
+
+      getData();
+      return () => { active = false };
+    }, [participantId])
+
+    const participantData = participantId ? fetchedData : userData;
+    const uid = participantData?.uid
     
 
     // used for popups
@@ -129,8 +152,10 @@ export default function ParticipantDashboard() {
           <p className="font-cinzel text-lg">Winter Wishlist Assoc.</p>
         </div>
         <div className="bg-cream-light min-h-screen">
+        {participantData && 
+        <>
           <div className="px-20 py-5 flex flex-wrap justify-between">
-            <h1 className="participantTitle text-2xl text-green-medium">{userData?.name}'s Wishlist</h1>
+            <h1 className="participantTitle text-2xl text-green-medium">{participantData?.name}'s Wishlist</h1>
             <button className="bg-green-light px-5 py-2.5 rounded-sm text-white text-sm" type="button" onClick={openModal}>+ Add to Wishlist</button>
           </div>
           <dialog ref={dialogRef} className="m-auto p-8 rounded-md bg-white shadow-xl">
@@ -200,6 +225,8 @@ export default function ParticipantDashboard() {
               </div>
             ))}
           </div>
+          </>
+        }
         </div>
       </div>   
     )
