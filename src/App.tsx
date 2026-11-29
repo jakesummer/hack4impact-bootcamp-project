@@ -14,7 +14,6 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
 function App() {
   const { currentUser, userData } = useAuth();
   const isParticipant = userData?.accountType === "participant";
-  console.log(userData?.accountType)
 
   return (
     <BrowserRouter>
