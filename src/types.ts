@@ -28,3 +28,9 @@ export interface Wishlist {
 export interface WishlistWithName extends Wishlist {
   associatedName: string;
 }
+
+export interface Donation {
+  donorId: string;
+  itemName: string;
+  matched: boolean;
+}
