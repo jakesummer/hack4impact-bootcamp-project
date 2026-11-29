@@ -57,6 +57,16 @@ function App() {
             />
           </Route>
           <Route path="/wishlist" element={<WishlistPage />} />
+          <Route
+            path="/wishlist/participant/:participantId"
+            element={
+              userData?.accountType === "volunteer" ? (
+                <ParticipantDashboard />
+              ) : (
+                <UnauthorizedPage />
+              )
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>
