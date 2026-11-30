@@ -59,6 +59,5 @@ export type EventData = {
   startTime: string; // e.g. "2:00 PM"
   endTime: string;
   location: string;
-  imageUrl?: string;
   participantIds?: string[];
 };

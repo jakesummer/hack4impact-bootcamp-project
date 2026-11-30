@@ -1,244 +1,381 @@
-import { db } from "../firebase/firebase";
 import {
-  doc,
-  getDocs,
-  updateDoc,
-  query,
-  orderBy,
-  collection,
-  arrayUnion,
+  addDoc,
   arrayRemove,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  updateDoc,
 } from "firebase/firestore";
-import { useState, useEffect } from "react";
-import { Link } from "react-router";
-import useAuth from "../hooks/useAuth.tsx";
-import "../App.css";
-import type { EventData } from "../types.ts";
+import { useEffect, useRef, useState } from "react";
+import EventEditor from "../components/EventEditor";
+import { db } from "../firebase/firebase";
+import useAuth from "../hooks/useAuth";
+import type { EventData } from "../types";
 
-/* Page Elements */
+const eventButton =
+  "rounded-md bg-green-light px-4 py-2 text-sm text-white hover:bg-green-dark disabled:opacity-50";
+const dialogClass =
+  "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] space-y-4 overflow-y-auto rounded-xl bg-cream-light p-6 text-grayscale-0 shadow-xl backdrop:bg-black/50";
+const outlineButton =
+  "rounded-md border border-grayscale-4 px-3 py-2 text-sm hover:bg-cream-light disabled:opacity-50";
 
-// date
-const formatDateWithOrdinal = (event: EventData) => {
-  const date = event.date.toDate();
-  const month = date.toLocaleDateString("en-US", { month: "short" });
-  const day = date.getDate();
-  // 11th, 12th, 13th are the weird ones, everything else follows last digit
-  const suffixes = ["th", "st", "nd", "rd"];
-  const v = day % 100;
-  const suffix = suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0];
-  return `${month} ${day}${suffix}`;
-};
-
-// location: linking the location to a map search
-const mapsLink = (location: string) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
-
-// gray box when an event has no image yet
-function EventImage({
-  event,
-  className,
-}: {
-  event: EventData;
-  className: string;
-}) {
-  return (
-    <div className={`bg-gray-300 overflow-hidden ${className}`}>
-      {event.imageUrl && (
-        <img
-          src={event.imageUrl}
-          alt=""
-          className="w-full h-full object-cover"
-        />
-      )}
-    </div>
+export default function EventsPage() {
+  const { currentUser, userData } = useAuth();
+  const uid = currentUser?.uid;
+  const isAdmin = userData?.uid === uid && userData?.accountType === "admin";
+  const [events, setEvents] = useState<EventData[] | null>(null);
+  const [signupNames, setSignupNames] = useState<Map<string, string> | null>(
+    null,
   );
-}
+  const [loadError, setLoadError] = useState("");
+  const [rosterError, setRosterError] = useState("");
+  const [writeError, setWriteError] = useState("");
+  const [pending, setPending] = useState(false);
+  const [editor, setEditor] = useState<{ event?: EventData } | null>(null);
+  const [rosterId, setRosterId] = useState<string | null>(null);
+  const rosterRef = useRef<HTMLDialogElement>(null);
+  const editorDialogRef = useRef<HTMLDialogElement>(null);
 
-export default function Events() {
-  // every event in the events collection, sorted by date
-  const [events, setEvents] = useState<EventData[]>([]);
-  const { userData } = useAuth();
-  const uid = userData?.uid;
-
-  // load the events once when the page opens
   useEffect(() => {
-    let active = true;
+    const dialog = rosterRef.current;
+    if (rosterId && dialog && !dialog.open) dialog.showModal();
+  }, [rosterId]);
 
-    const getEvents = async () => {
-      try {
-        const q = query(collection(db, "events"), orderBy("date"));
-        const snapshot = await getDocs(q);
-        if (!active) return;
+  useEffect(() => {
+    const dialog = editorDialogRef.current;
+    if (editor && dialog && !dialog.open) dialog.showModal();
+  }, [editor]);
+
+  function openEditor(event?: EventData) {
+    setWriteError("");
+    setRosterId(null);
+    setEditor({ event });
+  }
+
+  function closeRoster() {
+    rosterRef.current?.close();
+    setRosterId(null);
+  }
+
+  function closeEditor() {
+    editorDialogRef.current?.close();
+    setWriteError("");
+    setEditor(null);
+  }
+
+  useEffect(() => {
+    if (!uid) return;
+    return onSnapshot(
+      query(collection(db, "events"), orderBy("date")),
+      (snapshot) => {
         setEvents(
-          snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as EventData),
+          snapshot.docs.map(
+            (record) => ({ ...record.data(), id: record.id }) as EventData,
+          ),
         );
-      } catch (e) {
-        if (active) console.error(e);
-      }
-    };
-
-    getEvents();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  /*
-    signing up and cancelling just add/remove the user's uid from the event's
-    participantIds array. arrayUnion/arrayRemove do this on the server so we
-    never overwrite someone else's signup. We also update local state so the
-    card moves between sections right away without refetching everything.
-  */
-  const signUp = async (eventId: string) => {
-    if (!uid) return;
-
-    await updateDoc(doc(db, "events", eventId), {
-      participantIds: arrayUnion(uid),
-    });
-    setEvents((prev) =>
-      prev.map((e) =>
-        e.id === eventId
-          ? { ...e, participantIds: [...(e.participantIds ?? []), uid] }
-          : e,
-      ),
+        setLoadError("");
+      },
     );
-  };
+  }, [uid]);
 
-  const cancelEvent = async (eventId: string) => {
-    if (!uid) return;
-
-    await updateDoc(doc(db, "events", eventId), {
-      participantIds: arrayRemove(uid),
+  useEffect(() => {
+    if (!isAdmin || !rosterId) return;
+    return onSnapshot(collection(db, "users"), (snapshot) => {
+      setSignupNames(
+        new Map(snapshot.docs.map((record) => [record.id, record.data().name])),
+      );
+      setRosterError("");
     });
-    setEvents((prev) =>
-      prev.map((e) =>
-        e.id === eventId
-          ? {
-              ...e,
-              participantIds: (e.participantIds ?? []).filter((p) => p !== uid),
-            }
-          : e,
-      ),
-    );
-  };
+  }, [isAdmin, rosterId]);
 
-  // My Events = events this user is signed up for, All Events = everything else
-  const myEvents = events.filter((e) => uid && e.participantIds?.includes(uid));
-  const otherEvents = events.filter(
-    (e) => !uid || !e.participantIds?.includes(uid),
-  );
+  async function write(action: () => Promise<unknown>, errorMessage: string) {
+    if (pending) return false;
+    setPending(true);
+    setWriteError("");
+    try {
+      await action();
+      return true;
+    } catch (error) {
+      console.error(error);
+      setWriteError(errorMessage);
+      return false;
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function changeSignup(eventId: string, add: boolean) {
+    if (!uid) return Promise.resolve(false);
+    return write(
+      () =>
+        updateDoc(doc(db, "events", eventId), {
+          participantIds: add ? arrayUnion(uid) : arrayRemove(uid),
+        }),
+      "Your signup could not be updated.",
+    );
+  }
+
+  const myEvents =
+    events?.filter((event) => uid && event.participantIds?.includes(uid)) ?? [];
+  const allEvents = isAdmin
+    ? (events ?? [])
+    : (events?.filter((event) => !myEvents.includes(event)) ?? []);
+  const rosterEvent = events?.find((event) => event.id === rosterId);
+  const assignedIds = rosterEvent?.participantIds ?? [];
+
+  function eventCard(event: EventData) {
+    const signedUp = uid !== undefined && event.participantIds?.includes(uid);
+    return (
+      <article
+        key={event.id}
+        className="overflow-hidden rounded-xl border border-grayscale-4 bg-white"
+      >
+        <div className="relative h-44 bg-grayscale-5">
+          <div className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 p-3">
+            <span className="rounded-md bg-cream-light px-2 py-1 text-sm">
+              {event.participantIds?.length ?? 0} volunteers
+            </span>
+            {isAdmin && (
+              <button
+                type="button"
+                className="rounded-md bg-cream-light px-2 py-1 text-sm hover:bg-cream-medium"
+                disabled={pending}
+                onClick={() => openEditor(event)}
+              >
+                Edit
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="space-y-2 p-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="wrap-break-word text-lg">{event.title}</h3>
+            <p className="shrink-0 text-sm">
+              {event.date.toDate().toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              })}
+            </p>
+          </div>
+          <p className="text-sm">
+            {event.startTime} – {event.endTime}
+          </p>
+          <a
+            className="block wrap-break-word text-sm underline"
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {event.location}
+          </a>
+          <div className="flex flex-wrap gap-2">
+            {isAdmin && (
+              <button
+                type="button"
+                className={outlineButton}
+                disabled={pending}
+                onClick={() => {
+                  setSignupNames(null);
+                  setRosterError("");
+                  setRosterId(event.id);
+                }}
+              >
+                View Signups
+              </button>
+            )}
+            {uid && (
+              <button
+                type="button"
+                className={eventButton}
+                disabled={pending}
+                onClick={() => void changeSignup(event.id, !signedUp)}
+              >
+                {signedUp ? "Cancel Signup" : "Sign Up"}
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
-    <div>
-      <div className="w-full bg-green-medium text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="font-cinzel text-lg">Winter Wishlist Assoc.</p>
-        <nav className="flex flex-wrap gap-10">
-          <Link to="/">Home</Link>
-          <Link to="/donations">Donations</Link>
-          <Link to="/events">Events</Link>
-          <Link to="/wishlists">Wishlists</Link>
-        </nav>
-        <Link to="/profile">Profile</Link>
-      </div>
-
-      <div className="bg-cream-light min-h-screen">
-        <div className="px-20 py-8 flex flex-col gap-10">
+    <>
+      <main className="flex-1 bg-cream-light">
+        <div className="mx-auto max-w-6xl space-y-8 px-5 py-8 sm:px-10">
           <div>
-            <h1 className="text-4xl">Events</h1>
-            <p>Sign up for donation drive shifts here</p>
+            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
+              Events
+            </h1>
+            <p className="mt-2">Sign up for donation drive shifts here</p>
           </div>
 
-          <section>
-            <h2 className="text-2xl mb-4">My Events</h2>
-            {myEvents.length === 0 ? (
-              <p>You haven't signed up for any events yet. Pick one below.</p>
-            ) : (
-              <div className="flex flex-col gap-6">
-                {myEvents.map((event) => (
-                  <div
-                    key={event.id}
-                    className="outline outline-black rounded-sm p-6 shadow-lg bg-white flex gap-10"
-                  >
-                    <EventImage event={event} className="w-40 h-32 shrink-0" />
-                    <div className="flex flex-col flex-1 justify-between">
-                      <div>
-                        <p className="text-2xl">{event.title}</p>
-                        <p>
-                          {formatDateWithOrdinal(event)}, {event.startTime}-
-                          {event.endTime}
-                        </p>
-                        <a
-                          className="text-sm underline"
-                          href={mapsLink(event.location)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {event.location}
-                        </a>
-                      </div>
-                      <button
-                        className="self-end outline outline-black rounded-sm px-3 py-1.5 text-sm"
-                        type="button"
-                        onClick={() => {
-                          cancelEvent(event.id);
-                        }}
-                      >
-                        Cancel event
-                      </button>
-                    </div>
-                  </div>
-                ))}
+          {loadError && (
+            <p role="alert" className="text-red-dark">
+              {loadError}
+            </p>
+          )}
+          {!editor && writeError && (
+            <p role="alert" className="text-red-dark">
+              {writeError}
+            </p>
+          )}
+          {!events && !loadError && <p role="status">Loading events…</p>}
+
+          {isAdmin && editor && (
+            <dialog
+              ref={editorDialogRef}
+              onCancel={(e) => {
+                e.preventDefault();
+                if (!pending) closeEditor();
+              }}
+              className={`${dialogClass} max-w-2xl`}
+            >
+              {writeError && (
+                <p role="alert" className="text-red-dark">
+                  {writeError}
+                </p>
+              )}
+              <EventEditor
+                key={editor.event?.id ?? "new"}
+                event={editor.event}
+                disabled={pending}
+                onClose={closeEditor}
+                onSave={(fields) => {
+                  if (!isAdmin) return Promise.resolve(false);
+                  const eventId = editor.event?.id;
+                  return write(
+                    () =>
+                      eventId
+                        ? updateDoc(doc(db, "events", eventId), fields)
+                        : addDoc(collection(db, "events"), {
+                            ...fields,
+                            participantIds: [],
+                          }),
+                    "The event could not be saved.",
+                  );
+                }}
+              />
+              {editor.event && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  className={`${outlineButton} text-red-dark`}
+                  onClick={async () => {
+                    const event = editor.event;
+                    if (
+                      !isAdmin ||
+                      !event ||
+                      !window.confirm(
+                        `Remove "${event.title}" and its volunteer signups?`,
+                      )
+                    )
+                      return;
+                    if (
+                      await write(
+                        () => deleteDoc(doc(db, "events", event.id)),
+                        "The event could not be removed.",
+                      )
+                    ) {
+                      closeEditor();
+                    }
+                  }}
+                >
+                  Remove Event
+                </button>
+              )}
+            </dialog>
+          )}
+
+          {isAdmin && rosterId && (
+            <dialog
+              ref={rosterRef}
+              onCancel={(e) => {
+                e.preventDefault();
+                closeRoster();
+              }}
+              className={`${dialogClass} max-w-md`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="volunteer-roster-heading" className="text-xl">
+                  {rosterEvent
+                    ? `Signups for ${rosterEvent.title}`
+                    : "Event Signups"}
+                </h2>
+                <button
+                  type="button"
+                  className={outlineButton}
+                  onClick={closeRoster}
+                >
+                  Close
+                </button>
               </div>
-            )}
-          </section>
+              {!rosterEvent && <p>This event is no longer available.</p>}
+              {rosterEvent && assignedIds.length === 0 && (
+                <p>No one has signed up yet.</p>
+              )}
+              {rosterEvent && assignedIds.length > 0 && (
+                <>
+                  {rosterError && (
+                    <p role="alert" className="text-red-dark">
+                      {rosterError}
+                    </p>
+                  )}
+                  {!signupNames && !rosterError && (
+                    <p role="status">Loading signups…</p>
+                  )}
+                  {signupNames && (
+                    <ul className="divide-y divide-cream-medium">
+                      {assignedIds.map((id) => (
+                        <li key={id} className="wrap-break-word py-2">
+                          {signupNames.get(id) || "Unknown account"}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </dialog>
+          )}
+
+          {!isAdmin && events && (
+            <section>
+              <h2 className="mb-4 text-2xl">My Events</h2>
+              {myEvents.length ? (
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {myEvents.map(eventCard)}
+                </div>
+              ) : (
+                <p>You haven’t signed up for any events yet.</p>
+              )}
+            </section>
+          )}
 
           <section>
-            <h2 className="text-2xl mb-4">All Events</h2>
-            {otherEvents.length === 0 ? (
-              <p>No other events right now. Check back soon.</p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {otherEvents.map((event) => (
-                  <div
-                    key={event.id}
-                    className="outline outline-black rounded-xl overflow-hidden bg-white flex flex-col"
-                  >
-                    <EventImage
-                      event={event}
-                      className="h-44 border-b border-black"
-                    />
-                    <div className="p-3 flex flex-col gap-1">
-                      <div className="flex justify-between items-baseline">
-                        <p className="text-lg">{event.title}</p>
-                        <p className="text-sm">
-                          {formatDateWithOrdinal(event)}
-                        </p>
-                      </div>
-                      <div className="flex justify-between items-end">
-                        <div className="text-sm">
-                          <p>
-                            {event.startTime} - {event.endTime}
-                          </p>
-                          <p>{event.location}</p>
-                        </div>
-                        <button
-                          className="bg-green-light px-5 py-2 rounded-sm text-white text-sm"
-                          type="button"
-                          onClick={() => {
-                            signUp(event.id);
-                          }}
-                        >
-                          Sign Up
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <h2 className="mb-4 text-2xl">All Events</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {isAdmin && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="min-h-64 rounded-xl border border-dashed border-green-light text-xl text-green-dark hover:bg-green-verylight"
+                  onClick={() => openEditor()}
+                >
+                  + Add New Event
+                </button>
+              )}
+              {allEvents.map(eventCard)}
+            </div>
+            {!isAdmin && events && !allEvents.length && (
+              <p>No other events right now.</p>
             )}
           </section>
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }

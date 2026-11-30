@@ -69,7 +69,7 @@ function App() {
           />
           <Route
             path="/events"
-            element={isParticipant ? <UnauthorizedPage /> : <EventsPage />}
+            element={isAdmin || isVolunteer ? <EventsPage /> : <UnauthorizedPage />}
           />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
