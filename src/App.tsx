@@ -11,6 +11,7 @@ import UnauthorizedPage from "./pages/UnauthorizedPage.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
 import MatchingPage from "./pages/MatchingPage.tsx";
+import EventsPage from "./pages/EventsPage.tsx";
 
 function App() {
   const { currentUser, userData } = useAuth();
@@ -69,6 +70,10 @@ function App() {
           <Route
             path="/matching"
             element={isAdmin ? <MatchingPage /> : <UnauthorizedPage />}
+          />
+          <Route
+            path="/events"
+            element={isParticipant ? <UnauthorizedPage /> : <EventsPage />}
           />
         </Route>
       </Routes>

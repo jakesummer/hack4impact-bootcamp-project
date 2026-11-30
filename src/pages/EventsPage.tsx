@@ -34,7 +34,13 @@ const mapsLink = (location: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
 
 // gray box when an event has no image yet
-function EventImage({ event, className }: { event: EventData; className: string }) {
+function EventImage({
+  event,
+  className,
+}: {
+  event: EventData;
+  className: string;
+}) {
   return (
     <div className={`bg-gray-300 overflow-hidden ${className}`}>
       {event.imageUrl && (
@@ -48,7 +54,7 @@ function EventImage({ event, className }: { event: EventData; className: string 
   );
 }
 
-export default function EventsPage() {
+export default function Events() {
   // every event in the events collection, sorted by date
   const [events, setEvents] = useState<EventData[]>([]);
   const { userData } = useAuth();
@@ -126,7 +132,6 @@ export default function EventsPage() {
     <div>
       <div className="w-full bg-green-medium text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <p className="font-cinzel text-lg">Winter Wishlist Assoc.</p>
-        {/* swap these paths if your routes are named differently */}
         <nav className="flex flex-wrap gap-10">
           <Link to="/">Home</Link>
           <Link to="/donations">Donations</Link>
@@ -205,7 +210,9 @@ export default function EventsPage() {
                     <div className="p-3 flex flex-col gap-1">
                       <div className="flex justify-between items-baseline">
                         <p className="text-lg">{event.title}</p>
-                        <p className="text-sm">{formatDateWithOrdinal(event)}</p>
+                        <p className="text-sm">
+                          {formatDateWithOrdinal(event)}
+                        </p>
                       </div>
                       <div className="flex justify-between items-end">
                         <div className="text-sm">
@@ -235,4 +242,3 @@ export default function EventsPage() {
     </div>
   );
 }
-
