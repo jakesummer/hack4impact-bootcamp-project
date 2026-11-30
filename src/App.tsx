@@ -12,6 +12,7 @@ import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
 import MatchingPage from "./pages/MatchingPage.tsx";
 import EventsPage from "./pages/EventsPage.tsx";
+import ProfilePage from "./pages/ProfilePage.tsx";
 
 function App() {
   const { currentUser, userData } = useAuth();
@@ -48,18 +49,13 @@ function App() {
           <Route
             path="/donations"
             element={isParticipant ? <UnauthorizedPage /> : <DonationsPage />}
-          >
-            <Route
-              path="/donations/manage"
-              element={
-                isParticipant ? (
-                  <UnauthorizedPage />
-                ) : (
-                  <DonationsManagementPage />
-                )
-              }
-            />
-          </Route>
+          />
+          <Route
+            path="/donations/manage"
+            element={
+              isParticipant ? <UnauthorizedPage /> : <DonationsManagementPage />
+            }
+          />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route
             path="/wishlist/participant/:participantId"
@@ -75,6 +71,7 @@ function App() {
             path="/events"
             element={isParticipant ? <UnauthorizedPage /> : <EventsPage />}
           />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Routes>
     </BrowserRouter>
