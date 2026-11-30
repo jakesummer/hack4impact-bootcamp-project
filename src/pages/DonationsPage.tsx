@@ -205,7 +205,11 @@ export default function Events() {
                     <div className="p-3 flex flex-col gap-1">
                       <div className="flex justify-between items-baseline">
                         <p className="text-lg">{event.title}</p>
+<<<<<<< HEAD
                         <p className="text-sm">{formatShortDate(event)}</p>
+=======
+                        <p className="text-sm">{formatDateWithOrdinal(event)}</p>
+>>>>>>> main
                       </div>
                       <div className="flex justify-between items-end">
                         <div className="text-sm">
