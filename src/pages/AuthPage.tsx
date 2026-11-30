@@ -6,13 +6,12 @@ import {
 } from "firebase/auth";
 import { useState } from "react";
 import { auth, db } from "../firebase/firebase.ts";
-import type { AccountType } from "../types.ts";
+import type { SelectableAccountTypes } from "../types.ts";
 import { addDoc, collection, doc, setDoc } from "firebase/firestore";
 import { FirebaseError } from "firebase/app";
 import AuthContainer from "../components/AuthContainer.tsx";
 import PrimaryButton from "../components/PrimaryButton.tsx";
-
-type SelectableAccountTypes = Exclude<AccountType, "admin">; // admin can't be selected when creating account
+import getAuthErrorMessage from "../utils/getAuthErrorMessage.ts";
 
 interface AuthPageProps {
   mode: "signin" | "signup";
@@ -28,27 +27,6 @@ interface SwitchModeButtonProps {
 interface AccountTypeSelectionProps {
   value: SelectableAccountTypes;
   setAccountType: React.Dispatch<React.SetStateAction<SelectableAccountTypes>>;
-}
-
-function getErrorMessage(error: string) {
-  switch (error) {
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
-    case "auth/invalid-password":
-      return "Please enter a valid password.";
-    case "auth/user-disabled":
-      return "This account has been disabled.";
-    case "auth/invalid-credential":
-      return "Incorrect email or password.";
-    case "auth/too-many-requests":
-      return "Too many failed attempts. Please try again later.";
-    case "auth/email-already-in-use":
-      return "This email is already in use.";
-    case "auth/weak-password":
-      return "Password must be at least 6 characters";
-    default:
-      return "Something went wrong. Please try again.";
-  }
 }
 
 function SwitchModeButton({ to, text, side, selected }: SwitchModeButtonProps) {
@@ -145,7 +123,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
       navigate("/");
     } catch (e) {
       if (e instanceof FirebaseError) {
-        setErrorMessage(getErrorMessage(e.code));
+        setErrorMessage(getAuthErrorMessage(e.code));
         console.log(e.code);
       }
     }

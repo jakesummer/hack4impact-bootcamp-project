@@ -1,8 +1,9 @@
-
 // User Types
 import type { User } from "firebase/auth";
 
 export type AccountType = "participant" | "admin" | "volunteer";
+
+export type SelectableAccountTypes = Exclude<AccountType, "admin">; // admin can't be selected when creating or editing account
 
 export interface UserData {
   uid: string;
@@ -61,4 +62,3 @@ export type EventData = {
   imageUrl?: string;
   participantIds?: string[];
 };
-

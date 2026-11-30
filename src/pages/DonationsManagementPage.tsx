@@ -11,11 +11,11 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { useState, useEffect, useRef } from "react";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import "../App.css";
 import type { Donation, DonationCategory } from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
+import Pill from "../components/Pill.tsx";
 
 const CATEGORIES: DonationCategory[] = ["Toys", "Clothes", "Activity", "Other"];
 const STATUSES = ["All", "Matched", "Not Matched"] as const;
@@ -34,23 +34,6 @@ const formatLoggedDate = (donation: Donation) => {
   // "May" is already short enough that it doesn't get a period
   return `${month}${month === "May" ? "" : "."} ${day}${suffix}`;
 };
-
-// the little rounded tags used for category and matching status
-function Pill({
-  className,
-  children,
-}: {
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <span
-      className={`px-3 py-0.5 rounded-3xl text-sm border-2 border-solid ${className}`}
-    >
-      {children}
-    </span>
-  );
-}
 
 export default function DonationsManagementPage() {
   const [donations, setDonations] = useState<Donation[]>([]);
@@ -171,7 +154,6 @@ export default function DonationsManagementPage() {
     <div>
       <div className="w-full bg-green-medium text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <p className="font-cinzel text-lg">Winter Wishlist Assoc.</p>
-        {/* swap these paths if your routes are named differently */}
         <nav className="flex flex-wrap gap-10">
           <Link to="/">Home</Link>
           <Link to="/donations">Donations</Link>
@@ -314,7 +296,9 @@ export default function DonationsManagementPage() {
                         className="px-2"
                         onClick={() => {
                           setMenuOpenId(
-                            menuOpenId === donation.donorId ? null : donation.donorId,
+                            menuOpenId === donation.donorId
+                              ? null
+                              : donation.donorId,
                           );
                         }}
                       >

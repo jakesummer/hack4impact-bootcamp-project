@@ -21,12 +21,12 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "../firebase/firebase.ts";
 import useAuth from "../hooks/useAuth.tsx";
-import type { AccountType } from "../types.ts";
+import type { AccountType, SelectableAccountTypes } from "../types.ts";
 import AuthContainer from "../components/AuthContainer.tsx";
 import LabeledInput from "../components/LabeledInput.tsx";
 import PrimaryButton from "../components/PrimaryButton.tsx";
-
-type SelectableAccountTypes = Exclude<AccountType, "admin">; // admin can't be selected, same as sign up
+import getAuthErrorMessage from "../utils/getAuthErrorMessage.ts";
+import SecondaryButton from "../components/SecondaryButton.tsx";
 
 interface Profile {
   name: string;
@@ -38,12 +38,6 @@ interface ProfileRowProps {
   children: ReactNode;
 }
 
-interface SecondaryButtonProps {
-  children: ReactNode;
-  onClick: () => void;
-  danger?: boolean;
-}
-
 const ACCOUNT_TYPE_OPTIONS: { value: SelectableAccountTypes; label: string }[] =
   [
     { value: "participant", label: "Participant" },
@@ -53,28 +47,6 @@ const ACCOUNT_TYPE_OPTIONS: { value: SelectableAccountTypes; label: string }[] =
 // "participant" -> "Participant"
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-function getErrorMessage(error: string) {
-  switch (error) {
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
-
-    case "auth/email-already-in-use":
-      return "This email is already in use.";
-
-    case "auth/invalid-credential":
-      return "Incorrect password.";
-
-    case "auth/too-many-requests":
-      return "Too many failed attempts. Please try again later.";
-
-    case "auth/requires-recent-login":
-      return "For security, please log out and sign back in, then try again.";
-
-    default:
-      return "Something went wrong. Please try again.";
-  }
-}
-
 // flexbox for account info
 function ProfileRow({ label, children }: ProfileRowProps) {
   return (
@@ -82,23 +54,6 @@ function ProfileRow({ label, children }: ProfileRowProps) {
       <span className="text-grayscale-1">{label}</span>
       {children}
     </div>
-  );
-}
-
-// white outlined button for Log Out, Cancel, Delete Account
-// will use PrimaryButton for the filled green one for Edit Profile
-function SecondaryButton({ children, onClick, danger }: SecondaryButtonProps) {
-  const color = danger
-    ? "border-red-medium text-red-medium"
-    : "border-black text-black";
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full flex justify-center py-3 text-lg rounded-lg border bg-white hover:bg-grayscale-6 cursor-pointer ${color}`}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -187,7 +142,7 @@ export default function ProfilePage() {
       setIsEditing(false);
     } catch (error) {
       setErrorMessage(
-        getErrorMessage(error instanceof FirebaseError ? error.code : ""),
+        getAuthErrorMessage(error instanceof FirebaseError ? error.code : ""),
       );
     }
   };
@@ -235,7 +190,7 @@ export default function ProfilePage() {
       navigate("/signin");
     } catch (error) {
       setDeleteError(
-        getErrorMessage(error instanceof FirebaseError ? error.code : ""),
+        getAuthErrorMessage(error instanceof FirebaseError ? error.code : ""),
       );
     }
   };
@@ -350,7 +305,7 @@ export default function ProfilePage() {
 
       <dialog
         ref={deleteDialogRef}
-        className="m-auto p-8 rounded-lg bg-white shadow-xl w-[28rem] max-w-[90vw]"
+        className="m-auto p-8 rounded-lg bg-white shadow-xl w-md max-w-[90vw]"
       >
         <div className="flex flex-col gap-5">
           <h2 className="text-2xl font-cinzel text-center">Delete Account</h2>
