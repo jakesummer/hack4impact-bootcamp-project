@@ -1,3 +1,5 @@
+
+// User Types
 import type { User } from "firebase/auth";
 
 export type AccountType = "participant" | "admin" | "volunteer";
@@ -14,6 +16,7 @@ export interface AuthContextType {
   loading: boolean;
 }
 
+// Wishlist
 export interface Wish {
   itemName: string | undefined;
   matched: boolean | undefined;
@@ -29,6 +32,20 @@ export interface WishlistWithName extends Wishlist {
   associatedName: string;
 }
 
+// Donations
+export interface Donation {
+  donorId: string;
+  itemName: string;
+  matched: boolean;
+  description?: string;
+  category: DonationCategory;
+  dateLogged: Timestamp;
+  quantity: number;
+}
+
+export type DonationCategory = "Toys" | "Clothes" | "Activity" | "Other";
+
+// Events
 import type { Timestamp } from "firebase/firestore";
 
 /* this type holds critical metadata about the various events 
@@ -45,8 +62,3 @@ export type EventData = {
   participantIds?: string[];
 };
 
-export interface Donation {
-  donorId: string;
-  itemName: string;
-  matched: boolean;
-}

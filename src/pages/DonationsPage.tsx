@@ -1,3 +1,3 @@
 export default function DonationsPage() {
-  return <p>donations page</p>;
+  return <p>"Donations Page"</p>
 }
