@@ -1,10 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import "./App.css";
-import WorkerDashboard from "./pages/WorkerDashboard.tsx";
 import AuthPage from "./pages/AuthPage.tsx";
 import DonationsPage from "./pages/DonationsPage.tsx";
 import WishlistPage from "./pages/WishlistPage.tsx";
-import DonationsManagementPage from "./pages/DonationsManagementPage.tsx";
 import useAuth from "./hooks/useAuth.tsx";
 import ParticipantDashboard from "./pages/ParticipantDashboard.tsx";
 import UnauthorizedPage from "./pages/UnauthorizedPage.tsx";
@@ -17,7 +15,6 @@ import ProfilePage from "./pages/ProfilePage.tsx";
 function App() {
   const { currentUser, userData } = useAuth();
   const isParticipant = userData?.accountType === "participant";
-  const isVolunteer = userData?.accountType === "volunteer";
   const isAdmin = userData?.accountType === "admin";
 
   return (
@@ -42,34 +39,22 @@ function App() {
         <Route element={<ProtectedRoute isAllowed={currentUser !== null} />}>
           <Route
             path="/"
-            element={
-              isParticipant ? <ParticipantDashboard /> : <WorkerDashboard />
-            }
+            element={isParticipant ? <ParticipantDashboard /> : <EventsPage />}
           />
           <Route
             path="/donations"
             element={isParticipant ? <UnauthorizedPage /> : <DonationsPage />}
           />
-          <Route
-            path="/donations/manage"
-            element={
-              isParticipant ? <UnauthorizedPage /> : <DonationsManagementPage />
-            }
-          />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route
             path="/wishlist/participant/:participantId"
             element={
-              isVolunteer ? <ParticipantDashboard /> : <UnauthorizedPage />
+              isParticipant ? <UnauthorizedPage /> : <ParticipantDashboard />
             }
           />
           <Route
             path="/matching"
             element={isAdmin ? <MatchingPage /> : <UnauthorizedPage />}
-          />
-          <Route
-            path="/events"
-            element={isAdmin || isVolunteer ? <EventsPage /> : <UnauthorizedPage />}
           />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
