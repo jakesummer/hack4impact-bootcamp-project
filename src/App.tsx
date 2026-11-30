@@ -10,10 +10,13 @@ import ParticipantDashboard from "./pages/ParticipantDashboard.tsx";
 import UnauthorizedPage from "./pages/UnauthorizedPage.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
+import MatchingPage from "./pages/MatchingPage.tsx";
 
 function App() {
   const { currentUser, userData } = useAuth();
   const isParticipant = userData?.accountType === "participant";
+  const isVolunteer = userData?.accountType === "volunteer";
+  const isAdmin = userData?.accountType === "admin";
 
   return (
     <BrowserRouter>
@@ -60,12 +63,12 @@ function App() {
           <Route
             path="/wishlist/participant/:participantId"
             element={
-              userData?.accountType === "volunteer" ? (
-                <ParticipantDashboard />
-              ) : (
-                <UnauthorizedPage />
-              )
+              isVolunteer ? <ParticipantDashboard /> : <UnauthorizedPage />
             }
+          />
+          <Route
+            path="/matching"
+            element={isAdmin ? <MatchingPage /> : <UnauthorizedPage />}
           />
         </Route>
       </Routes>

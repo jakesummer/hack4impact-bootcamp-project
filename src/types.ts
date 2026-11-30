@@ -29,6 +29,7 @@ export interface WishlistWithName extends Wishlist {
   associatedName: string;
 }
 
+<<<<<<< HEAD
 import type { Timestamp } from "firebase/firestore";
 
 /* this type holds critical metadata about the various events 
@@ -44,3 +45,10 @@ export type EventData = {
   imageUrl?: string;
   participantIds?: string[];
 };
+=======
+export interface Donation {
+  donorId: string;
+  itemName: string;
+  matched: boolean;
+}
+>>>>>>> b383e5e022bc70f582c8ee2bfaab46df66908bf7
