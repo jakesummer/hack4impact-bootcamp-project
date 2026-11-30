@@ -36,9 +36,6 @@ export default function WishlistPage() {
   return (
     <div>
       <div>
-        <div className="w-full bg-green-medium text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-cinzel text-lg">Winter Wishlist Assoc.</p>
-        </div>
         <div className="bg-cream-light min-h-screen">
           <div className="px-20 py-5 flex-col flex-wrap justify-between">
             <h1 className="participantTitle text-2xl text-green-medium">

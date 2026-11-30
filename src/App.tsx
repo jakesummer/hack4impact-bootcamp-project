@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import "./App.css";
 import AuthPage from "./pages/AuthPage.tsx";
 import DonationsPage from "./pages/DonationsPage.tsx";
@@ -7,6 +7,7 @@ import useAuth from "./hooks/useAuth.tsx";
 import ParticipantDashboard from "./pages/ParticipantDashboard.tsx";
 import UnauthorizedPage from "./pages/UnauthorizedPage.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
+import NavBar from "./components/NavBar.tsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
 import MatchingPage from "./pages/MatchingPage.tsx";
 import EventsPage from "./pages/EventsPage.tsx";
@@ -14,8 +15,11 @@ import ProfilePage from "./pages/ProfilePage.tsx";
 
 function App() {
   const { currentUser, userData } = useAuth();
-  const isParticipant = userData?.accountType === "participant";
-  const isAdmin = userData?.accountType === "admin";
+  const role =
+    userData?.uid === currentUser?.uid ? userData?.accountType : undefined;
+  const isParticipant = role === "participant";
+  const isAdmin = role === "admin";
+  const isWorker = isAdmin || role === "volunteer";
 
   return (
     <BrowserRouter>
@@ -37,26 +41,45 @@ function App() {
         </Route>
 
         <Route element={<ProtectedRoute isAllowed={currentUser !== null} />}>
-          <Route
-            path="/"
-            element={isParticipant ? <ParticipantDashboard /> : <EventsPage />}
-          />
-          <Route
-            path="/donations"
-            element={isParticipant ? <UnauthorizedPage /> : <DonationsPage />}
-          />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          <Route
-            path="/wishlist/participant/:participantId"
-            element={
-              isParticipant ? <UnauthorizedPage /> : <ParticipantDashboard />
-            }
-          />
-          <Route
-            path="/matching"
-            element={isAdmin ? <MatchingPage /> : <UnauthorizedPage />}
-          />
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route element={<NavBar />}>
+            <Route
+              path="/"
+              element={
+                <Navigate to={isWorker ? "/events" : "/wishlist"} replace />
+              }
+            />
+            <Route
+              path="/donations"
+              element={isWorker ? <DonationsPage /> : <UnauthorizedPage />}
+            />
+            <Route
+              path="/events"
+              element={isWorker ? <EventsPage /> : <UnauthorizedPage />}
+            />
+            <Route
+              path="/wishlist"
+              element={
+                isParticipant ? (
+                  <ParticipantDashboard />
+                ) : isWorker ? (
+                  <WishlistPage />
+                ) : (
+                  <UnauthorizedPage />
+                )
+              }
+            />
+            <Route
+              path="/wishlist/participant/:participantId"
+              element={
+                isWorker ? <ParticipantDashboard /> : <UnauthorizedPage />
+              }
+            />
+            <Route
+              path="/matching"
+              element={isWorker ? <MatchingPage /> : <UnauthorizedPage />}
+            />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

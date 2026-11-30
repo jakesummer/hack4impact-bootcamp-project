@@ -11,7 +11,6 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router";
 import "../App.css";
 import type { Donation, DonationCategory } from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
@@ -152,17 +151,6 @@ export default function DonationsPage() {
 
   return (
     <div>
-      <div className="w-full bg-green-medium text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="font-cinzel text-lg">Winter Wishlist Assoc.</p>
-        <nav className="flex flex-wrap gap-10">
-          <Link to="/">Home</Link>
-          <Link to="/donations">Donations</Link>
-          <Link to="/events">Events</Link>
-          <Link to="/wishlists">Wishlists</Link>
-          <Link to="/matching">Matching</Link>
-        </nav>
-        <Link to="/profile">Profile</Link>
-      </div>
 
       {/* clicking anywhere outside an open "..." menu closes it */}
       {menuOpenId && (
