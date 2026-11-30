@@ -12,6 +12,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage.tsx";
 import MatchingPage from "./pages/MatchingPage.tsx";
 import EventsPage from "./pages/EventsPage.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
+import ManageVolunteersPage from "./pages/ManageVolunteersPage.tsx";
 
 function App() {
   const { currentUser, userData } = useAuth();
@@ -79,6 +80,12 @@ function App() {
               element={isWorker ? <MatchingPage /> : <UnauthorizedPage />}
             />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route
+              path="/volunteers"
+              element={
+                isAdmin ? <ManageVolunteersPage /> : <UnauthorizedPage />
+              }
+            />
           </Route>
         </Route>
       </Routes>
