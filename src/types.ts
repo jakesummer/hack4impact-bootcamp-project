@@ -28,3 +28,19 @@ export interface Wishlist {
 export interface WishlistWithName extends Wishlist {
   associatedName: string;
 }
+
+import type { Timestamp } from "firebase/firestore";
+
+/* this type holds critical metadata about the various events 
+available for volunteers to participate in that will show up 
+on the events dashboard */
+export type EventData = {
+  id: string;
+  title: string;
+  date: Timestamp;
+  startTime: string; // e.g. "2:00 PM"
+  endTime: string;
+  location: string;
+  imageUrl?: string;
+  participantIds?: string[];
+};
