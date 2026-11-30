@@ -13,7 +13,7 @@ const [chosenDonation, setChosenDonation] = useState<Donation>();
 const [flip, setFlip] = useState<boolean>(true);
 
 const match = async (donation: Donation | undefined, wish: Wish | undefined) => {
-    if (!donation || !wish) return;
+    if (!donation || !wish || !wish.matchedDonationId) return;
     const q = query(collection(db, "donations"),
         where("matched", "==", false),
         where("itemName", "==", donation?.itemName)
@@ -27,7 +27,7 @@ const match = async (donation: Donation | undefined, wish: Wish | undefined) => 
     });});
     await batch.commit();
 
-    const wishlistRef = doc(db, "wishlists", wish?.matchedDonationId);
+    const wishlistRef = doc(db, "wishlists", wish.matchedDonationId);
     const wishlistSnap = await getDoc(wishlistRef);
 
     if (!wishlistSnap.exists()) return; // maybe Delete
@@ -107,7 +107,7 @@ return (
                     <div className="flex flex-col gap-6 p-8">
                         <p>Donations</p>
                         {donations.map((donation, index) => (
-                        <div className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg">
+                        <div className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg" key={index}>
                             <p>{donation.itemName}</p>
                             <button className="w-full bg-green-light text-white rounded-lg" onClick={() => setChosenDonation(donation)}>Add</button>
                         </div>
@@ -121,7 +121,7 @@ return (
                     <div className="flex flex-col gap-6 p-8">
                         <p className="text-size-xl">Wishes</p>
                         {wishes.map((wish, index) => (
-                        <div className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg">
+                        <div className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg" key={index}>
                             <p>{wish.itemName}</p>
                             <button className="w-full bg-green-light text-white rounded-lg" onClick={() => setChosenWish(wish)}>Add</button>
                         </div>
