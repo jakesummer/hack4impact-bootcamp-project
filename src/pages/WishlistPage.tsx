@@ -64,27 +64,27 @@ export default function WishlistPage() {
 
           return (
             <div key={index}>
-              <div className="bg-white px-5 py-5 rounded-xl text-black text-sm shadow-xl">
-                <h3>{wishlist.associatedName}'s Family</h3>
-                <p>
-                  Matched: {matchedCount} / {wishlist.items.length}
-                </p>
-                <p
-                  className={`flex ml-auto px-2 py-1 rounded-3xl text-sm border-2 border-solid ${statusClasses}`}
-                >
-                  {statusLabel}
-                </p>
-                <button
-                  className="bg-cream-light px-5 py-2 rounded-xl text-black text-sm shadow-xl"
-                  onClick={() =>
-                    navigate(
-                      `/wishlist/participant/${wishlist.participantId}`,
-                    )
-                  }
-                >
-                  View Wishlist
-                </button>
-              </div>
+<div className="bg-white px-5 py-5 rounded-xl text-black text-sm shadow-xl flex flex-col gap-3">
+  <div className="flex items-center justify-between gap-4">
+    <h3 className="text-lg font-semibold">{wishlist.associatedName}'s Family</h3>
+    <p className={`px-3 py-1 rounded-3xl text-sm border-2 border-solid whitespace-nowrap ${statusClasses}`}>
+      {statusLabel}
+    </p>
+  </div>
+
+  <p className="text-base">
+    Matched: {matchedCount} / {wishlist.items.length}
+  </p>
+
+ <button
+  className="self-end bg-cream-light px-5 py-2 rounded-xl text-black text-sm shadow-xl"
+  onClick={() =>
+    navigate(`/wishlist/participant/${wishlist.participantId}`)
+  }
+>
+  View Wishlist
+</button>
+</div>  
             </div>
           );
         })}

@@ -5,5 +5,5 @@ interface PageSubheadingProps {
 }
 
 export default function PageSubheading({ children }: PageSubheadingProps) {
-  return <p className="mt-2 text-sm">{children}</p>;
+  return <p className="mt-2 text-base">{children}</p>;
 }
