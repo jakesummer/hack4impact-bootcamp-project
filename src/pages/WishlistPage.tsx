@@ -37,16 +37,16 @@ export default function WishlistPage() {
     <div>
       <div>
         <div className="bg-cream-light min-h-screen">
-          <div className="px-20 py-5 flex-col flex-wrap justify-between">
-            <h1 className="participantTitle text-2xl text-green-medium">
+          <div className="px-20 py-8 flex-col flex-wrap justify-between">
+            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
               Family Wishlist
             </h1>
-            <p className="text-sm">
+            <p className="mt-2">
               See every family’s needs and fulfillment progress at a glance.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-20 pb-8">
             {wishlistsWithName.map((wishlist, index) => {
               const matchedCount = wishlist.items.filter(
                 (item) => item.matched,

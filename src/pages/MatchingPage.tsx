@@ -106,11 +106,11 @@ export default function MatchingPage() {
     <div>
       <div>
         <div className="bg-cream-light min-h-screen">
-          <div className="px-20 py-5 flex-col flex-wrap justify-between">
-            <h1 className="participantTitle text-2xl text-green-medium">
+          <div className="px-20 py-8 flex-col flex-wrap justify-between">
+            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
               Matching
             </h1>
-            <p className="text-sm">
+            <p className="text-sm mt-2">
               Match a donation with a wish from a family in need.
             </p>
           </div>
