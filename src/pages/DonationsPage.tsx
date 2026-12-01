@@ -23,7 +23,6 @@ function fromDoc(snap: QueryDocumentSnapshot<DocumentData>): Donation {
     itemName: String(d.itemName ?? ''),
     description: String(d.description ?? ''),
     category: (DONATION_CATEGORIES as readonly string[]).includes(d.category) ? d.category : 'Other',
-    quantity: Number(d.quantity ?? 0),
     dateLogged: String(d.dateLogged ?? ''),
     loggedBy: String(d.loggedBy ?? ''),
     loggedByName: String(d.loggedByName ?? 'Unknown'),
@@ -211,7 +210,11 @@ export default function DonationsPage() {
       </p>
 
       <div className="dp-table-head" aria-hidden="true">
-        <span>Item</span><span>Category</span><span>Date logged</span><span>Quantity</span><span>Matching status</span><span />
+        <span>Item</span>
+        <span>Category</span>
+        <span>Date logged</span>
+        <span>Matching status</span>
+        <span />
       </div>
 
       <div className="dp-table" role="list">
@@ -235,7 +238,6 @@ export default function DonationsPage() {
               {formatDonationDate(d.dateLogged)}
               <small>by {d.loggedByName}</small>
             </div>
-            <div className="dp-center">Qty: {d.quantity}</div>
             <div className="dp-center">
               <span className={`dp-pill ${d.matched ? 'ok' : 'no'}`}>{d.matched ? 'Matched' : 'Not Matched'}</span>
             </div>
@@ -304,7 +306,6 @@ function DonationFormModal({ editing, loggedByName, userId, onClose, onSaved }: 
     itemName: editing?.itemName ?? '',
     description: editing?.description ?? '',
     category: editing?.category ?? '',
-    quantity: editing ? String(editing.quantity) : '',
     dateLogged: editing?.dateLogged ?? todayISO(),
   }));
   const [errors, setErrors] = useState<DonationFormErrors>({});
@@ -344,7 +345,7 @@ function DonationFormModal({ editing, loggedByName, userId, onClose, onSaved }: 
           matchedBy: null,
           createdAt: serverTimestamp(),
         });
-        onSaved(`Logged ${result.values.quantity} × ${result.values.itemName}.`);
+        onSaved(`Logged ${result.values.itemName}.`);
       }
     } catch (err) {
       console.error(err);
@@ -397,17 +398,10 @@ function DonationFormModal({ editing, loggedByName, userId, onClose, onSaved }: 
           </select>
           {err('category')}
         </div>
-        <div className="dp-row2">
           <div className="dp-field">
-            <label htmlFor="dp-dateLogged">Date</label>
-            <input {...fieldProps('dateLogged')} type="date" max={todayISO()} />
-            {err('dateLogged')}
-          </div>
-          <div className="dp-field">
-            <label htmlFor="dp-quantity">Quantity</label>
-            <input {...fieldProps('quantity')} type="number" min={1} step={1} inputMode="numeric" />
-            {err('quantity')}
-          </div>
+          <label htmlFor="dp-dateLogged">Date</label>
+          <input {...fieldProps('dateLogged')} type="date" max={todayISO()} />
+          {err('dateLogged')}
         </div>
 
         {saveError && <div className="dp-err dp-save-err">{saveError}</div>}

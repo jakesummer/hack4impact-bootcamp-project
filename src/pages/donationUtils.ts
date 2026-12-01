@@ -24,14 +24,13 @@ export interface Donation {
 }
 
 /** What the Log Donation form produces after validation. */
-export type DonationFormValues = Pick<Donation, 'itemName' | 'description' | 'category' | 'quantity' | 'dateLogged'>;
+export type DonationFormValues = Pick<Donation, 'itemName' | 'description' | 'quantity' | 'dateLogged'>;
 
 /** Raw form input (everything is a string in a form). */
 export interface DonationFormInput {
   itemName: string;
   description: string;
   category: string;
-  quantity: string;
   dateLogged: string;
 }
 
@@ -90,7 +89,6 @@ export function validateDonation(input: DonationFormInput, now: Date = new Date(
   const description = input.description.trim();
   const category = input.category.trim();
   const dateLogged = input.dateLogged.trim();
-  const quantity = Number(input.quantity);
 
   if (!itemName) errors.itemName = 'Item name is required.';
   else if (itemName.length > 80) errors.itemName = 'Keep it under 80 characters.';
@@ -102,16 +100,12 @@ export function validateDonation(input: DonationFormInput, now: Date = new Date(
   if (!isValidISODate(dateLogged)) errors.dateLogged = 'Enter a valid date.';
   else if (dateLogged > todayISO(now)) errors.dateLogged = 'Date can’t be in the future.';
 
-  if (input.quantity.trim() === '' || Number.isNaN(quantity)) errors.quantity = 'Quantity is required.';
-  else if (!Number.isInteger(quantity) || quantity < 1) errors.quantity = 'Use a whole number of 1 or more.';
-  else if (quantity > 10000) errors.quantity = 'That looks too large — double-check it.';
 
   if (Object.keys(errors).length > 0) return { ok: false, errors, values: null };
   return {
     ok: true,
     errors,
-    values: { itemName, description, category: category as DonationCategory, quantity, dateLogged },
-  };
+    values: { itemName, description, category: category as DonationCategory, dateLogged },  };
 }
 
 /* ---------- filtering & sorting ---------- */
