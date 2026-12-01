@@ -165,7 +165,7 @@ export default function DonationsPage() {
       <div className="bg-cream-light min-h-screen">
         <div className="px-20 py-8 flex flex-col gap-8">
           <div>
-            <h1 className="font-cinzel text-4xl text-green-medium">Donation</h1>
+            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">Donation</h1>
             <p className="font-serif">All donations received get logged here</p>
           </div>
 

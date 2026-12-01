@@ -206,7 +206,7 @@ export default function EventsPage() {
   return (
     <>
       <main className="flex-1 bg-cream-light">
-        <div className="mx-auto max-w-6xl space-y-8 px-5 py-8 sm:px-10">
+        <div className="mx-auto max-w-6xl space-y-8 px-10 py-8 sm:px-10">
           <div>
             <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
               Events

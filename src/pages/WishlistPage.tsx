@@ -37,8 +37,8 @@ export default function WishlistPage() {
     <div>
       <div>
         <div className="bg-cream-light min-h-screen">
-          <div className="px-20 py-5 flex-col flex-wrap justify-between">
-            <h1 className="participantTitle text-2xl text-green-medium">
+          <div className="px-20 py-8 flex-col flex-wrap justify-between">
+            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
               Family Wishlist
             </h1>
             <p className="text-sm">
