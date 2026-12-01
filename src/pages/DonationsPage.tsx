@@ -14,6 +14,7 @@ import { useState, useEffect, useRef } from "react";
 import "../App.css";
 import type { Donation, DonationCategory } from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
+import PageLayout from "../components/PageLayout.tsx";
 import Pill from "../components/Pill.tsx";
 
 const CATEGORIES: DonationCategory[] = ["Toys", "Clothes", "Activity", "Other"];
@@ -150,8 +151,7 @@ export default function DonationsPage() {
   });
 
   return (
-    <div>
-
+    <>
       {/* clicking anywhere outside an open "..." menu closes it */}
       {menuOpenId && (
         <div
@@ -162,166 +162,162 @@ export default function DonationsPage() {
         />
       )}
 
-      <div className="bg-cream-light min-h-screen">
-        <div className="px-20 py-8 flex flex-col gap-8">
-          <div>
-            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">Donation</h1>
-            <p className="font-serif mt-2">All donations received get logged here</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="relative flex-1 max-w-xl">
-              <svg
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <line x1="16.5" y1="16.5" x2="21" y2="21" />
-              </svg>
-              <input
-                className="w-full border border-gray-400 rounded-md bg-white pl-10 pr-3 py-2.5 text-sm"
-                type="text"
-                aria-label="Search all donations"
-                placeholder="Search all donations"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                }}
-              />
-            </div>
-            <button
-              className="flex items-center gap-2 border border-gray-400 rounded-md bg-white px-4 py-2.5 text-sm"
-              type="button"
-              onClick={() => {
-                filterDialogRef.current?.showModal();
+      <PageLayout
+        title="Donation"
+        description="All donations received get logged here"
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="relative flex-1 max-w-xl">
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <input
+              className="w-full border border-gray-400 rounded-md bg-white pl-10 pr-3 py-2.5 text-sm"
+              type="text"
+              aria-label="Search all donations"
+              placeholder="Search all donations"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
               }}
-            >
-              <svg
-                className="w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="6" y1="12" x2="18" y2="12" />
-                <line x1="10" y1="18" x2="14" y2="18" />
-              </svg>
-              Filter
-            </button>
-            <button
-              className="ml-auto bg-green-light px-5 py-2.5 rounded-sm text-white text-sm"
-              type="button"
-              onClick={openLogModal}
-            >
-              + Log Donation
-            </button>
+            />
           </div>
-
-          <div>
-            <div className={`${rowGrid} px-6 pb-3 font-serif text-center`}>
-              <p className="text-left">Item</p>
-              <p>Category</p>
-              <p>Date logged</p>
-              <p>Quantity</p>
-              <p>Matching status</p>
-              <span />
-            </div>
-
-            {visibleDonations.length === 0 ? (
-              <p className="border border-gray-400 rounded-3xl bg-white px-6 py-8 text-center">
-                {donations.length === 0
-                  ? "No donations logged yet. Use Log Donation to add the first one."
-                  : "No donations match your search or filters."}
-              </p>
-            ) : (
-              // no overflow-hidden here or the "..." menu on the last row gets cut off
-              <div className="border border-gray-400 rounded-3xl bg-white">
-                {visibleDonations.map((donation) => (
-                  <div
-                    key={donation.donorId}
-                    className={`${rowGrid} px-6 py-3 border-b border-gray-400 last:border-b-0`}
-                  >
-                    <div>
-                      <p className="font-serif text-lg">{donation.itemName}</p>
-                      <p className="text-sm text-gray-600">
-                        {donation.description}
-                      </p>
-                    </div>
-                    <div className="flex justify-center">
-                      <Pill className="text-[#7a5a47] bg-[#e8d9cb] border-[#7a5a47]">
-                        {donation.category}
-                      </Pill>
-                    </div>
-                    <p className="text-center font-serif">
-                      {formatLoggedDate(donation)}
-                    </p>
-                    <p className="text-center font-serif">
-                      Qty: {donation.quantity}
-                    </p>
-                    <div className="flex justify-center">
-                      <Pill
-                        className={
-                          donation.matched
-                            ? "text-green-medium bg-green-verylight border-green-medium"
-                            : "text-red-medium bg-red-light border-red-medium"
-                        }
-                      >
-                        {donation.matched ? "Matched" : "Not Matched"}
-                      </Pill>
-                    </div>
-                    <div className="relative flex justify-end">
-                      <button
-                        type="button"
-                        aria-label="More actions"
-                        className="px-2"
-                        onClick={() => {
-                          setMenuOpenId(
-                            menuOpenId === donation.donorId
-                              ? null
-                              : donation.donorId,
-                          );
-                        }}
-                      >
-                        •••
-                      </button>
-                      {menuOpenId === donation.donorId && (
-                        <div className="absolute right-0 top-full z-20 flex flex-col bg-white outline outline-black rounded-sm shadow-lg text-sm">
-                          <button
-                            className="px-4 py-2 text-left"
-                            type="button"
-                            onClick={() => {
-                              openEditModal(donation);
-                            }}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="px-4 py-2 text-left text-red-medium"
-                            type="button"
-                            onClick={() => {
-                              deleteDonation(donation.donorId);
-                            }}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <button
+            className="flex items-center gap-2 border border-gray-400 rounded-md bg-white px-4 py-2.5 text-sm"
+            type="button"
+            onClick={() => {
+              filterDialogRef.current?.showModal();
+            }}
+          >
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="6" y1="12" x2="18" y2="12" />
+              <line x1="10" y1="18" x2="14" y2="18" />
+            </svg>
+            Filter
+          </button>
+          <button
+            className="ml-auto bg-green-light px-5 py-2.5 rounded-sm text-white text-sm"
+            type="button"
+            onClick={openLogModal}
+          >
+            + Log Donation
+          </button>
         </div>
-      </div>
+
+        <div>
+          <div className={`${rowGrid} px-6 pb-3 font-serif text-center`}>
+            <p className="text-left">Item</p>
+            <p>Category</p>
+            <p>Date logged</p>
+            <p>Quantity</p>
+            <p>Matching status</p>
+            <span />
+          </div>
+
+          {visibleDonations.length === 0 ? (
+            <p className="border border-gray-400 rounded-3xl bg-white px-6 py-8 text-center">
+              {donations.length === 0
+                ? "No donations logged yet. Use Log Donation to add the first one."
+                : "No donations match your search or filters."}
+            </p>
+          ) : (
+            // no overflow-hidden here or the "..." menu on the last row gets cut off
+            <div className="border border-gray-400 rounded-3xl bg-white">
+              {visibleDonations.map((donation) => (
+                <div
+                  key={donation.donorId}
+                  className={`${rowGrid} px-6 py-3 border-b border-gray-400 last:border-b-0`}
+                >
+                  <div>
+                    <p className="font-serif text-lg">{donation.itemName}</p>
+                    <p className="text-sm text-gray-600">
+                      {donation.description}
+                    </p>
+                  </div>
+                  <div className="flex justify-center">
+                    <Pill className="text-[#7a5a47] bg-[#e8d9cb] border-[#7a5a47]">
+                      {donation.category}
+                    </Pill>
+                  </div>
+                  <p className="text-center font-serif">
+                    {formatLoggedDate(donation)}
+                  </p>
+                  <p className="text-center font-serif">
+                    Qty: {donation.quantity}
+                  </p>
+                  <div className="flex justify-center">
+                    <Pill
+                      className={
+                        donation.matched
+                          ? "text-green-medium bg-green-verylight border-green-medium"
+                          : "text-red-medium bg-red-light border-red-medium"
+                      }
+                    >
+                      {donation.matched ? "Matched" : "Not Matched"}
+                    </Pill>
+                  </div>
+                  <div className="relative flex justify-end">
+                    <button
+                      type="button"
+                      aria-label="More actions"
+                      className="px-2"
+                      onClick={() => {
+                        setMenuOpenId(
+                          menuOpenId === donation.donorId
+                            ? null
+                            : donation.donorId,
+                        );
+                      }}
+                    >
+                      •••
+                    </button>
+                    {menuOpenId === donation.donorId && (
+                      <div className="absolute right-0 top-full z-20 flex flex-col bg-white outline outline-black rounded-sm shadow-lg text-sm">
+                        <button
+                          className="px-4 py-2 text-left"
+                          type="button"
+                          onClick={() => {
+                            openEditModal(donation);
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="px-4 py-2 text-left text-red-medium"
+                          type="button"
+                          onClick={() => {
+                            deleteDonation(donation.donorId);
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </PageLayout>
 
       <dialog
         ref={logDialogRef}
@@ -471,6 +467,6 @@ export default function DonationsPage() {
           </div>
         </div>
       </dialog>
-    </div>
+    </>
   );
 }

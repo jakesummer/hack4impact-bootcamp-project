@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import "../App.css";
+import PageLayout from "../components/PageLayout.tsx";
 import type { Wishlist, Wish, Donation } from "../types.ts";
 
 export default function MatchingPage() {
@@ -103,69 +104,60 @@ export default function MatchingPage() {
   }, [flip]);
 
   return (
-    <div>
-      <div>
-        <div className="bg-cream-light min-h-screen">
-          <div className="px-20 py-8 flex-col flex-wrap justify-between">
-            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
-              Matching
-            </h1>
-            <p className="text-sm mt-2">
-              Match a donation with a wish from a family in need.
-            </p>
-          </div>
-          <div className="flex justify-between px-10">
-            <div className="flex flex-col gap-6 p-8">
-              <p>Donations</p>
-              {donations.map((donation, index) => (
-                <div
-                  className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
-                  key={index}
-                >
-                  <p>{donation.itemName}</p>
-                  <button
-                    className="w-full bg-green-light text-white rounded-lg"
-                    onClick={() => setChosenDonation(donation)}
-                  >
-                    Add
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex items-start gap-4">
-              <p className="bg-red-dark text-white rounded-lg p-4">
-                {chosenDonation?.itemName}
-              </p>
+    <PageLayout
+      title="Matching"
+      description="Match a donation with a wish from a family in need."
+    >
+      <div className="flex justify-between">
+        <div className="flex flex-col gap-6 py-8">
+          <p>Donations</p>
+          {donations.map((donation, index) => (
+            <div
+              className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
+              key={index}
+            >
+              <p>{donation.itemName}</p>
               <button
-                className="bg-green-medium text-white rounded-lg p-6"
-                onClick={() => match(chosenDonation, chosenWish)}
+                className="w-full bg-green-light text-white rounded-lg"
+                onClick={() => setChosenDonation(donation)}
               >
-                Match!
+                Add
               </button>
-              <p className="bg-red-dark text-white rounded-lg p-4">
-                {chosenWish?.itemName}
-              </p>
             </div>
-            <div className="flex flex-col gap-6 p-8">
-              <p className="text-size-xl">Wishes</p>
-              {wishes.map((wish, index) => (
-                <div
-                  className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
-                  key={index}
-                >
-                  <p>{wish.itemName}</p>
-                  <button
-                    className="w-full bg-green-light text-white rounded-lg"
-                    onClick={() => setChosenWish(wish)}
-                  >
-                    Add
-                  </button>
-                </div>
-              ))}
+          ))}
+        </div>
+        <div className="flex items-start gap-4">
+          <p className="bg-red-dark text-white rounded-lg p-4">
+            {chosenDonation?.itemName}
+          </p>
+          <button
+            className="bg-green-medium text-white rounded-lg p-6"
+            onClick={() => match(chosenDonation, chosenWish)}
+          >
+            Match!
+          </button>
+          <p className="bg-red-dark text-white rounded-lg p-4">
+            {chosenWish?.itemName}
+          </p>
+        </div>
+        <div className="flex flex-col gap-6 py-8">
+          <p className="text-size-xl">Wishes</p>
+          {wishes.map((wish, index) => (
+            <div
+              className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
+              key={index}
+            >
+              <p>{wish.itemName}</p>
+              <button
+                className="w-full bg-green-light text-white rounded-lg"
+                onClick={() => setChosenWish(wish)}
+              >
+                Add
+              </button>
             </div>
-          </div>
+          ))}
         </div>
       </div>
-    </div>
+    </PageLayout>
   );
 }

@@ -7,6 +7,7 @@ import {
   where,
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
+import PageLayout from "../components/PageLayout";
 import { db } from "../firebase/firebase";
 import type { UserData } from "../types";
 
@@ -66,38 +67,33 @@ export default function ManageVolunteersPage() {
   }
 
   return (
-    <main className="flex-1 bg-cream-light px-6 py-8">
-      <div className="mx-auto max-w-4xl space-y-4">
-        <h1 className="font-cinzel text-3xl text-green-medium">
-          Manage Volunteers
-        </h1>
-        {loadError && <p className="text-red-dark">{loadError}</p>}
-        {promotionError && <p className="text-red-dark">{promotionError}</p>}
-        {!volunteers && !loadError && <p>Loading volunteers…</p>}
-        {volunteers?.length === 0 && <p>No volunteer accounts found.</p>}
-        {volunteers && volunteers.length > 0 && (
-          <ul className="divide-y divide-cream-dark rounded border border-cream-dark bg-white">
-            {volunteers.map((volunteer) => (
-              <li
-                key={volunteer.uid}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
+    <PageLayout title="Manage Volunteers">
+      {loadError && <p className="text-red-dark">{loadError}</p>}
+      {promotionError && <p className="text-red-dark">{promotionError}</p>}
+      {!volunteers && !loadError && <p>Loading volunteers…</p>}
+      {volunteers?.length === 0 && <p>No volunteer accounts found.</p>}
+      {volunteers && volunteers.length > 0 && (
+        <ul className="divide-y divide-cream-dark rounded border border-cream-dark bg-white">
+          {volunteers.map((volunteer) => (
+            <li
+              key={volunteer.uid}
+              className="flex flex-wrap items-center justify-between gap-3 p-4"
+            >
+              <span className="wrap-break-word">
+                {volunteer.name || volunteer.uid}
+              </span>
+              <button
+                type="button"
+                className="rounded bg-green-medium px-4 py-2 text-sm text-white disabled:opacity-50"
+                disabled={pendingId !== null}
+                onClick={() => void makeAdmin(volunteer)}
               >
-                <span className="wrap-break-word">
-                  {volunteer.name || volunteer.uid}
-                </span>
-                <button
-                  type="button"
-                  className="rounded bg-green-medium px-4 py-2 text-sm text-white disabled:opacity-50"
-                  disabled={pendingId !== null}
-                  onClick={() => void makeAdmin(volunteer)}
-                >
-                  {pendingId === volunteer.uid ? "Saving…" : "Make Admin"}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </main>
+                {pendingId === volunteer.uid ? "Saving…" : "Make Admin"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </PageLayout>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { useEffect, useRef, useState } from "react";
 import EventEditor from "../components/EventEditor";
+import PageLayout from "../components/PageLayout";
 import { db } from "../firebase/firebase";
 import useAuth from "../hooks/useAuth";
 import type { EventData } from "../types";
@@ -204,178 +205,170 @@ export default function EventsPage() {
   }
 
   return (
-    <>
-      <main className="flex-1 bg-cream-light">
-        <div className="space-y-8 px-20 py-8">
-          <div>
-            <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
-              Events
-            </h1>
-            <p className="mt-2">Sign up for donation drive shifts here</p>
-          </div>
+    <PageLayout
+      title="Events"
+      description="Sign up for donation drive shifts here"
+    >
+      {loadError && (
+        <p role="alert" className="text-red-dark">
+          {loadError}
+        </p>
+      )}
+      {!editor && writeError && (
+        <p role="alert" className="text-red-dark">
+          {writeError}
+        </p>
+      )}
+      {!events && !loadError && <p role="status">Loading events…</p>}
 
-          {loadError && (
-            <p role="alert" className="text-red-dark">
-              {loadError}
-            </p>
-          )}
-          {!editor && writeError && (
+      {isAdmin && editor && (
+        <dialog
+          ref={editorDialogRef}
+          onCancel={(e) => {
+            e.preventDefault();
+            if (!pending) closeEditor();
+          }}
+          className={`${dialogClass} max-w-2xl`}
+        >
+          {writeError && (
             <p role="alert" className="text-red-dark">
               {writeError}
             </p>
           )}
-          {!events && !loadError && <p role="status">Loading events…</p>}
-
-          {isAdmin && editor && (
-            <dialog
-              ref={editorDialogRef}
-              onCancel={(e) => {
-                e.preventDefault();
-                if (!pending) closeEditor();
+          <EventEditor
+            key={editor.event?.id ?? "new"}
+            event={editor.event}
+            disabled={pending}
+            onClose={closeEditor}
+            onSave={(fields) => {
+              if (!isAdmin) return Promise.resolve(false);
+              const eventId = editor.event?.id;
+              return write(
+                () =>
+                  eventId
+                    ? updateDoc(doc(db, "events", eventId), fields)
+                    : addDoc(collection(db, "events"), {
+                        ...fields,
+                        participantIds: [],
+                      }),
+                "The event could not be saved.",
+              );
+            }}
+          />
+          {editor.event && (
+            <button
+              type="button"
+              disabled={pending}
+              className={`${outlineButton} text-red-dark`}
+              onClick={async () => {
+                const event = editor.event;
+                if (
+                  !isAdmin ||
+                  !event ||
+                  !window.confirm(
+                    `Remove "${event.title}" and its volunteer signups?`,
+                  )
+                )
+                  return;
+                if (
+                  await write(
+                    () => deleteDoc(doc(db, "events", event.id)),
+                    "The event could not be removed.",
+                  )
+                ) {
+                  closeEditor();
+                }
               }}
-              className={`${dialogClass} max-w-2xl`}
             >
-              {writeError && (
+              Remove Event
+            </button>
+          )}
+        </dialog>
+      )}
+
+      {isAdmin && rosterId && (
+        <dialog
+          ref={rosterRef}
+          onCancel={(e) => {
+            e.preventDefault();
+            closeRoster();
+          }}
+          className={`${dialogClass} max-w-md`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="volunteer-roster-heading" className="text-xl">
+              {rosterEvent
+                ? `Signups for ${rosterEvent.title}`
+                : "Event Signups"}
+            </h2>
+            <button
+              type="button"
+              className={outlineButton}
+              onClick={closeRoster}
+            >
+              Close
+            </button>
+          </div>
+          {!rosterEvent && <p>This event is no longer available.</p>}
+          {rosterEvent && assignedIds.length === 0 && (
+            <p>No one has signed up yet.</p>
+          )}
+          {rosterEvent && assignedIds.length > 0 && (
+            <>
+              {rosterError && (
                 <p role="alert" className="text-red-dark">
-                  {writeError}
+                  {rosterError}
                 </p>
               )}
-              <EventEditor
-                key={editor.event?.id ?? "new"}
-                event={editor.event}
-                disabled={pending}
-                onClose={closeEditor}
-                onSave={(fields) => {
-                  if (!isAdmin) return Promise.resolve(false);
-                  const eventId = editor.event?.id;
-                  return write(
-                    () =>
-                      eventId
-                        ? updateDoc(doc(db, "events", eventId), fields)
-                        : addDoc(collection(db, "events"), {
-                            ...fields,
-                            participantIds: [],
-                          }),
-                    "The event could not be saved.",
-                  );
-                }}
-              />
-              {editor.event && (
-                <button
-                  type="button"
-                  disabled={pending}
-                  className={`${outlineButton} text-red-dark`}
-                  onClick={async () => {
-                    const event = editor.event;
-                    if (
-                      !isAdmin ||
-                      !event ||
-                      !window.confirm(
-                        `Remove "${event.title}" and its volunteer signups?`,
-                      )
-                    )
-                      return;
-                    if (
-                      await write(
-                        () => deleteDoc(doc(db, "events", event.id)),
-                        "The event could not be removed.",
-                      )
-                    ) {
-                      closeEditor();
-                    }
-                  }}
-                >
-                  Remove Event
-                </button>
+              {!signupNames && !rosterError && (
+                <p role="status">Loading signups…</p>
               )}
-            </dialog>
+              {signupNames && (
+                <ul className="divide-y divide-cream-medium">
+                  {assignedIds.map((id) => (
+                    <li key={id} className="wrap-break-word py-2">
+                      {signupNames.get(id) || "Unknown account"}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
+        </dialog>
+      )}
 
-          {isAdmin && rosterId && (
-            <dialog
-              ref={rosterRef}
-              onCancel={(e) => {
-                e.preventDefault();
-                closeRoster();
-              }}
-              className={`${dialogClass} max-w-md`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="volunteer-roster-heading" className="text-xl">
-                  {rosterEvent
-                    ? `Signups for ${rosterEvent.title}`
-                    : "Event Signups"}
-                </h2>
-                <button
-                  type="button"
-                  className={outlineButton}
-                  onClick={closeRoster}
-                >
-                  Close
-                </button>
-              </div>
-              {!rosterEvent && <p>This event is no longer available.</p>}
-              {rosterEvent && assignedIds.length === 0 && (
-                <p>No one has signed up yet.</p>
-              )}
-              {rosterEvent && assignedIds.length > 0 && (
-                <>
-                  {rosterError && (
-                    <p role="alert" className="text-red-dark">
-                      {rosterError}
-                    </p>
-                  )}
-                  {!signupNames && !rosterError && (
-                    <p role="status">Loading signups…</p>
-                  )}
-                  {signupNames && (
-                    <ul className="divide-y divide-cream-medium">
-                      {assignedIds.map((id) => (
-                        <li key={id} className="wrap-break-word py-2">
-                          {signupNames.get(id) || "Unknown account"}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
-              )}
-            </dialog>
-          )}
-
-          {!isAdmin && events && (
-            <section>
-              <h2 className="mb-4 text-2xl">My Events</h2>
-              {myEvents.length ? (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {myEvents.map(eventCard)}
-                </div>
-              ) : (
-                <p>You haven’t signed up for any events yet.</p>
-              )}
-            </section>
-          )}
-
-          <section>
-            <h2 className="mb-4 text-2xl">All Events</h2>
+      {!isAdmin && events && (
+        <section>
+          <h2 className="mb-4 text-2xl">My Events</h2>
+          {myEvents.length ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {isAdmin && (
-                <button
-                  type="button"
-                  disabled={pending}
-                  className="min-h-64 rounded-xl border border-dashed border-green-light text-xl text-green-dark hover:bg-green-verylight"
-                  onClick={() => openEditor()}
-                >
-                  + Add New Event
-                </button>
-              )}
-              {allEvents.map(eventCard)}
+              {myEvents.map(eventCard)}
             </div>
-            {!isAdmin && events && !allEvents.length && (
-              <p>No other events right now.</p>
-            )}
-          </section>
+          ) : (
+            <p>You haven’t signed up for any events yet.</p>
+          )}
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-4 text-2xl">All Events</h2>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {isAdmin && (
+            <button
+              type="button"
+              disabled={pending}
+              className="min-h-64 rounded-xl border border-dashed border-green-light text-xl text-green-dark hover:bg-green-verylight"
+              onClick={() => openEditor()}
+            >
+              + Add New Event
+            </button>
+          )}
+          {allEvents.map(eventCard)}
         </div>
-      </main>
-    </>
+        {!isAdmin && events && !allEvents.length && (
+          <p>No other events right now.</p>
+        )}
+      </section>
+    </PageLayout>
   );
 }
