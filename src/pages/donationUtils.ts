@@ -10,7 +10,6 @@ export interface Donation {
   itemName: string;
   description: string;
   category: DonationCategory;
-  quantity: number;
   /* "YYYY-MM-DD" — stored as a string so date filters are simple string comparisons */
   dateLogged: string;
   /** uid of the volunteer who logged it */
@@ -24,7 +23,7 @@ export interface Donation {
 }
 
 /** What the Log Donation form produces after validation. */
-export type DonationFormValues = Pick<Donation, 'itemName' | 'description' | 'quantity' | 'dateLogged'>;
+export type DonationFormValues = Pick<Donation, 'itemName' | 'description' | 'category' >;
 
 /** Raw form input (everything is a string in a form). */
 export interface DonationFormInput {
