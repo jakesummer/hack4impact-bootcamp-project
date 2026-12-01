@@ -294,6 +294,14 @@ export default function ParticipantDashboard() {
                   </button>
                 </div>
               ))}
+              {wishes?.length === 0 && (
+                <div className="flex flex-col items-center gap-2 py-16 text-center">
+                  <p className="text-xl text-green-medium">No wishes yet</p>
+                  <p className="text-sm text-gray-600">
+                    Click "+ Add to Wishlist" to add the first item.
+                  </p>
+                </div>
+              )}
             </div>
           </>
         )}
