@@ -41,12 +41,12 @@ export default function WishlistPage() {
             <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
               Family Wishlist
             </h1>
-            <p className="text-sm">
+            <p className="mt-2">
               See every family’s needs and fulfillment progress at a glance.
             </p>
           </div>
 
-          <div className="flex flex-col gap-6 p-8">
+          <div className="flex flex-col gap-6 px-20 pb-8">
             {wishlistsWithName.map((wishlist, index) => {
               const matchedCount = wishlist.items.filter(
                 (item) => item.matched,

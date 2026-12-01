@@ -110,7 +110,7 @@ export default function MatchingPage() {
             <h1 className="font-cinzel text-4xl font-semibold text-green-medium">
               Matching
             </h1>
-            <p className="text-sm">
+            <p className="text-sm mt-2">
               Match a donation with a wish from a family in need.
             </p>
           </div>
