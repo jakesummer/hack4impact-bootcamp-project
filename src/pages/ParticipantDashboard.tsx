@@ -14,6 +14,7 @@ import "../App.css";
 import type { UserData, Wish } from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
 import { useParams } from "react-router";
+import { useNavigate } from "react-router";
 
 type Params = {
   participantId?: string;
@@ -28,6 +29,7 @@ export default function ParticipantDashboard() {
   const [fetchedData, setFetchedData] = useState<UserData | null>(null);
   const { participantId } = useParams<Params>();
   const { currentUser, userData } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!participantId) return;
@@ -162,6 +164,8 @@ export default function ParticipantDashboard() {
   return (
     <div>
       <div className="bg-cream-light min-h-screen">
+        <button className="bg-white px-3 py-3 rounded-xl text-black text-sm shadow-xl" onClick={() =>
+            navigate(`/wishlist`,)}>Back</button>
         {participantData && (
           <>
             <div className="px-20 py-5 flex flex-wrap justify-between">

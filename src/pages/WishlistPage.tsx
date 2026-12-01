@@ -46,7 +46,7 @@ export default function WishlistPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-6 p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-8">
             {wishlistsWithName.map((wishlist, index) => {
               const matchedCount = wishlist.items.filter(
                 (item) => item.matched,
