@@ -13,8 +13,7 @@ import useAuth from "../hooks/useAuth.tsx";
 import "../App.css";
 import type { UserData, Wish } from "../types.ts";
 import LabeledInput from "../components/LabeledInput.tsx";
-import { useParams } from "react-router";
-import { useNavigate } from "react-router";
+import { Link, useParams } from "react-router";
 
 type Params = {
   participantId?: string;
@@ -29,7 +28,6 @@ export default function ParticipantDashboard() {
   const [fetchedData, setFetchedData] = useState<UserData | null>(null);
   const { participantId } = useParams<Params>();
   const { currentUser, userData } = useAuth();
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (!participantId) return;
@@ -163,12 +161,18 @@ export default function ParticipantDashboard() {
 
   return (
     <div>
-      <div className="bg-cream-light min-h-screen">
-        <button className="bg-white px-3 py-3 rounded-xl text-black text-sm shadow-xl" onClick={() =>
-            navigate(`/wishlist`,)}>Back</button>
+      <div className="bg-cream-light min-h-screen px-20 py-8">
+        {userData?.accountType === "admin" && (
+          <Link
+            className="inline-block mb-1 text-sm text-green-medium underline hover:text-green-light"
+            to="/wishlist"
+          >
+            {"← Back to all wishlists"}
+          </Link>
+        )}
         {participantData && (
           <>
-            <div className="px-20 py-5 flex flex-wrap justify-between">
+            <div className="flex flex-wrap justify-between">
               <h1 className="participantTitle text-2xl text-green-medium">
                 {participantData?.name}'s Wishlist
               </h1>
@@ -255,7 +259,7 @@ export default function ParticipantDashboard() {
                 </button>
               </div>
             </dialog>
-            <div className="flex flex-col gap-6 p-8">
+            <div className="flex flex-col gap-6 py-8">
               {wishes?.map((wish, index) => (
                 <div
                   key={index}
