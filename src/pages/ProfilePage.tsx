@@ -197,8 +197,7 @@ export default function ProfilePage() {
 
   return (
     <AuthContainer>
-      <div className="w-25 h-25 bg-grayscale-5 rounded-full"></div>
-
+      
       <h1 className="text-[2.1rem]/[2.4rem] my-5 font-cinzel text-center">
         {isEditing ? "Edit Profile" : "Your Profile"}
       </h1>
