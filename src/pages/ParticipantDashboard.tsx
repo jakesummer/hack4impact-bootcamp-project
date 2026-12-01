@@ -162,7 +162,7 @@ export default function ParticipantDashboard() {
   return (
     <div>
       <div className="bg-cream-light min-h-screen px-20 py-8">
-        {userData?.accountType === "admin" && (
+        {userData?.accountType !== "participant" && (
           <Link
             className="inline-block mb-1 text-sm text-green-medium underline hover:text-green-light"
             to="/wishlist"
