@@ -155,7 +155,7 @@ export default function EventsPage() {
         <div className="space-y-2 p-3">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="wrap-break-word text-lg">{event.title}</h3>
-            <p className="shrink-0 text-sm">
+            <p className="shrink-0 text-base">
               {event.date.toDate().toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
@@ -339,7 +339,7 @@ export default function EventsPage() {
 
       {!isAdmin && events && (
         <section>
-          <h2 className="mb-4 text-2xl">My Events</h2>
+          <h2 className="mb-4 text-xl">My Events</h2>
           {myEvents.length ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {myEvents.map(eventCard)}
@@ -351,7 +351,7 @@ export default function EventsPage() {
       )}
 
       <section>
-        <h2 className="mb-4 text-2xl">All Events</h2>
+        <h2 className="mb-4 text-xl">All Events</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {isAdmin && (
             <button
