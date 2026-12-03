@@ -1,0 +1,89 @@
+/* Volunteer/Admin dashboard — matches the Winter Wishlist mockup. Scoped under vd */
+
+.vd {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 44px) max(4vw, 16px) 64px;
+  color: #2c3530;
+  font-family: Lora, Georgia, serif;
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: left;
+}
+.vd *, .vd *::before, .vd *::after { box-sizing: border-box; }
+.vd :focus-visible { outline: 3px solid #c99a3b; outline-offset: 2px; }
+.vd p { margin: 0; }
+
+.vd-head { margin-bottom: 30px; }
+.vd-title {
+  margin: 0;
+  font-family: Cinzel, Lora, serif;
+  font-variant: small-caps;
+  font-size: clamp(28px, 4.4vw, 40px);
+  line-height: 1.1;
+}
+.vd-head p { margin-top: 8px; font-size: 17px; }
+
+/* quick action buttons */
+.vd-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.vd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #7d624f;
+  color: #fff;
+  text-decoration: none;
+  font-size: 17px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(40 30 20 / 0.18);
+}
+.vd-btn:hover { filter: brightness(1.08); }
+.vd-btn svg { flex: none; }
+.vd-btn-dark { background: #46514a; min-height: 44px; font-size: 16px; }
+
+.vd-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 26px;
+  padding: 14px 18px;
+  border: 1px dashed #8a6d58;
+  border-radius: 14px;
+}
+.vd-admin strong { margin-right: auto; font-family: Cinzel, Lora, serif; font-variant: small-caps; }
+
+/* cards */
+.vd-card { background: #fff; border: 1px solid #c9c2b9; border-radius: 16px; box-shadow: 0 2px 6px rgb(40 30 20 / 0.1); }
+
+.vd-progress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 28px;
+  align-items: center;
+  padding: 22px 26px;
+  margin-bottom: 26px;
+}
+.vd-progress h2 { margin: 0; font-family: Cinzel, Lora, serif; font-variant: small-caps; font-size: 20px; }
+.vd-big { font-size: clamp(40px, 6vw, 56px); line-height: 1; color: #5f7262; font-variant-numeric: tabular-nums; }
+.vd-muted { color: #6b6660; font-size: 15px; }
+.vd-error { color: #a8322b; font-size: 15px; }
+.vd-bar { height: 14px; margin-top: 6px; border-radius: 99px; background: #efe9e2; border: 1px solid #c9c2b9; overflow: hidden; }
+.vd-bar span { display: block; height: 100%; background: #5f7262; border-radius: 99px; transition: width 0.4s; }
+.vd-detail { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px !important; font-size: 15px; }
+
+.vd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.vd-stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px; }
+.vd-stat span { font-size: 15px; }
+.vd-stat b { font-size: 40px; font-weight: 400; line-height: 1; color: #5f7262; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) { .vd-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .vd-actions { grid-template-columns: minmax(0, 1fr); }
+  .vd-progress { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .vd-bar span { transition: none; } }
