@@ -163,7 +163,7 @@ export default function DonationsPage() {
       )}
 
       <PageLayout
-        title="Donation"
+        title="Donations"
         description="All donations received get logged here"
       >
         <div className="flex flex-wrap items-center gap-4">
