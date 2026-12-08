@@ -108,55 +108,97 @@ export default function MatchingPage() {
       title="Matching"
       description="Match a donation with a wish from a family in need."
     >
-      <div className="flex justify-between">
-        <div className="flex flex-col gap-6 py-8">
-          <p>Donations</p>
-          {donations.map((donation, index) => (
-            <div
-              className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
-              key={index}
-            >
-              <p>{donation.itemName}</p>
-              <button
-                className="w-full bg-green-light text-white rounded-lg"
-                onClick={() => setChosenDonation(donation)}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-6 items-start">
+        
+        <div className="flex flex-col gap-3 bg-black/5 p-4 rounded-xl">
+          <h2 className="text-lg font-semibold border-b border-black/10 pb-2">
+            Donations ({donations.length})
+          </h2>
+          {donations.map((donation, index) => {
+            const isSelected = chosenDonation?.donorId === donation.donorId;
+            return (
+              <div
+                key={donation.donorId ?? index}
+                className={`flex items-center justify-between bg-green-medium text-white p-3 rounded-lg transition-all ${
+                  isSelected ? "ring-4 ring-red-dark" : ""
+                }`}
               >
-                Add
-              </button>
-            </div>
-          ))}
+                <span className="font-medium truncate pr-2">
+                  {donation.itemName}
+                </span>
+                <button
+                  className="bg-green-light hover:opacity-90 text-white px-4 py-1.5 rounded-md text-sm font-medium shrink-0"
+                  onClick={() => setChosenDonation(donation)}
+                >
+                  {isSelected ? "Selected" : "Select"}
+                </button>
+              </div>
+            );
+          })}
         </div>
-        <div className="flex items-start gap-4">
-          <p className="bg-red-dark text-white rounded-lg p-4">
-            {chosenDonation?.itemName}
-          </p>
+
+        <div className="sticky top-6 flex flex-col items-center gap-4 bg-black/5 p-6 rounded-xl border border-black/10">
+          <h2 className="text-lg font-semibold">Current Pair</h2>
+
+          <div className="w-full flex flex-col gap-3">
+            {/* Selected Donation Slot */}
+            <div className="w-full bg-red-dark text-white rounded-lg p-3 min-h-[52px] flex items-center justify-between">
+              <span className="text-xs uppercase tracking-wider opacity-75">
+                Donation:
+              </span>
+              <span className="font-semibold">
+                {chosenDonation?.itemName || "None selected"}
+              </span>
+            </div>
+
+            <div className="w-full bg-red-dark text-white rounded-lg p-3 min-h-[52px] flex items-center justify-between">
+              <span className="text-xs uppercase tracking-wider opacity-75">
+                Wish:
+              </span>
+              <span className="font-semibold">
+                {chosenWish?.itemName || "None selected"}
+              </span>
+            </div>
+          </div>
+
           <button
-            className="bg-green-medium text-white rounded-lg p-6"
+            disabled={!chosenDonation || !chosenWish}
+            className="w-full bg-green-medium disabled:opacity-40 text-white font-semibold rounded-lg py-3 px-6 mt-2 transition-opacity"
             onClick={() => match(chosenDonation, chosenWish)}
           >
             Match!
           </button>
-          <p className="bg-red-dark text-white rounded-lg p-4">
-            {chosenWish?.itemName}
-          </p>
         </div>
-        <div className="flex flex-col gap-6 py-8">
-          <p className="text-size-xl">Wishes</p>
-          {wishes.map((wish, index) => (
-            <div
-              className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
-              key={index}
-            >
-              <p>{wish.itemName}</p>
-              <button
-                className="w-full bg-green-light text-white rounded-lg"
-                onClick={() => setChosenWish(wish)}
+
+        <div className="flex flex-col gap-3 bg-black/5 p-4 rounded-xl">
+          <h2 className="text-lg font-semibold border-b border-black/10 pb-2">
+            Wishes ({wishes.length})
+          </h2>
+          {wishes.map((wish, index) => {
+            const isSelected =
+              chosenWish?.matchedDonationId === wish.matchedDonationId &&
+              chosenWish?.itemName === wish.itemName;
+            return (
+              <div
+                key={index}
+                className={`flex items-center justify-between bg-green-medium text-white p-3 rounded-lg transition-all ${
+                  isSelected ? "ring-4 ring-red-dark" : ""
+                }`}
               >
-                Add
-              </button>
-            </div>
-          ))}
+                <span className="font-medium truncate pr-2">
+                  {wish.itemName}
+                </span>
+                <button
+                  className="bg-green-light hover:opacity-90 text-white px-4 py-1.5 rounded-md text-sm font-medium shrink-0"
+                  onClick={() => setChosenWish(wish)}
+                >
+                  {isSelected ? "Selected" : "Select"}
+                </button>
+              </div>
+            );
+          })}
         </div>
+
       </div>
     </PageLayout>
   );
