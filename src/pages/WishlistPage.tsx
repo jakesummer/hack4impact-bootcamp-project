@@ -36,7 +36,7 @@ export default function WishlistPage() {
   }, []);
   return (
     <PageLayout
-      title="Family Wishlist"
+      title="Wishlists"
       description="See every family’s needs and fulfillment progress at a glance."
     >
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -11,3 +11,7 @@ html, body {
   flex-direction: column;
   font-family: var(--font-lora);
 }
+
+html {
+  font-size: clamp(1rem, 0.75rem + 0.6vw, 1.25rem);
+}

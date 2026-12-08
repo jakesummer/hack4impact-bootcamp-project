@@ -113,7 +113,7 @@ export default function MatchingPage() {
           <p>Donations</p>
           {donations.map((donation, index) => (
             <div
-              className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
+              className="w-full min-w-48 bg-green-medium text-white flex flex-col gap-3 p-5 text-lg rounded-xl"
               key={index}
             >
               <p>{donation.itemName}</p>
@@ -144,7 +144,7 @@ export default function MatchingPage() {
           <p className="text-size-xl">Wishes</p>
           {wishes.map((wish, index) => (
             <div
-              className="w-full bg-green-medium text-white gap-6 p-3 rounded-lg"
+              className="w-full min-w-48 bg-green-medium text-white flex flex-col gap-3 p-5 text-lg rounded-xl"
               key={index}
             >
               <p>{wish.itemName}</p>
